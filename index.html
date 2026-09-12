@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f2a541'/%3E%3Cpath d='M16 46.5A5 5 0 0 1 21 41.5H45' stroke='%231a1206' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M21 15h24v34H21A5 5 0 0 1 16 44V20a5 5 0 0 1 5-5z' stroke='%231a1206' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+  :root{
+    --font-display: 'Poppins', sans-serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-mono: 'Poppins', sans-serif;
+    --radius: 16px;
+    --radius-lg: 20px;
+    --danger: #ef4444;
+    --good: #22c55e;
+    --grad: linear-gradient(90deg, #8b5cf6, #4f7df3);
+    --grad-text: linear-gradient(90deg, #8b5cf6, #4f7df3);
+
+    /* Light theme — default */
+    --bg: #f3f4fb;
+    --header-eyebrow: #6d5cf0;
+    --header-text: #1c1d2e;
+    --panel: #ffffff;
+    --panel-line: #e7e8f3;
+    --panel-line-strong: #d7d9ec;
+    --search-bg: #eef0f9;
+    --ink: #1c1d2e;
+    --ink-muted: #6b6d84;
+    --ink-faint: #9799ac;
+    --accent: #6d5cf0;
+    --accent-ink: #ffffff;
+    --card-shadow: 0 10px 30px -18px rgba(40,30,90,.18);
+    --icon-btn-bg: #ffffff;
+    --icon-btn-line: #e7e8f3;
+  }
+  [data-theme="dark"]{
+    --bg: #0b0c17;
+    --header-eyebrow: #9b8cff;
+    --header-text: #f4f4fb;
+    --panel: #141524;
+    --panel-line: #262842;
+    --panel-line-strong: #34365a;
+    --search-bg: #10111f;
+    --ink: #f4f4fb;
+    --ink-muted: #9c9dbd;
+    --ink-faint: #6c6d90;
+    --accent: #8b7bff;
+    --accent-ink: #ffffff;
+    --danger: #ff7a7a;
+    --good: #59e0a8;
+    --card-shadow: 0 10px 34px -16px rgba(0,0,0,.55);
+    --icon-btn-bg: #171829;
+    --icon-btn-line: #2a2c48;
+  }
+
+  /* Subject colour swatches — a distinct hue per subject, cycling. */
+  .swatch-purple{ --sw:#8b5cf6; --sw-bg:#efe9fe; }
+  .swatch-blue{   --sw:#3b82f6; --sw-bg:#e6effe; }
+  .swatch-coral{  --sw:#f97316; --sw-bg:#fef0e2; }
+  .swatch-teal{   --sw:#22c55e; --sw-bg:#e6f9ec; }
+  .swatch-pink{   --sw:#ec4899; --sw-bg:#fdeaf3; }
+  [data-theme="dark"] .swatch-purple{ --sw:#a996ff; --sw-bg:#241f42; }
+  [data-theme="dark"] .swatch-blue{   --sw:#7fadff; --sw-bg:#182545; }
+  [data-theme="dark"] .swatch-coral{  --sw:#ffab6b; --sw-bg:#3a2515; }
+  [data-theme="dark"] .swatch-teal{   --sw:#6fe0a3; --sw-bg:#123423; }
+  [data-theme="dark"] .swatch-pink{   --sw:#ff8ec2; --sw-bg:#3a1930; }
+
+  *{box-sizing:border-box;}
+  html{ background: var(--bg); }
+  body{
+    margin:0; min-height:100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s ease, color .25s ease;
+  }
+  .icon{ width:18px; height:18px; display:inline-block; vertical-align:middle; flex-shrink:0; }
+  .icon svg{ width:100%; height:100%; display:block; }
+
+  .shell{ max-width: 640px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    max-width:640px; margin:0 auto;
+    padding: 22px 20px 0;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+  }
+  .topbar-eyebrow{
+    margin:0; font-size:11px; letter-spacing:2.5px; color: var(--header-eyebrow);
+    text-transform:uppercase; font-family: var(--font-mono); font-weight:700;
+  }
+  .topbar-title{
+    margin:4px 0 0; font-size:25px; color: var(--header-text); font-weight:800;
+    font-family: var(--font-display); letter-spacing:-.3px;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:9px; flex-shrink:0; padding-top:2px; }
+
+  .theme-toggle{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--icon-btn-line); cursor:pointer;
+    background: var(--icon-btn-bg); display:flex; align-items:center; justify-content:center;
+    color: var(--accent); transition: box-shadow .2s ease;
+  }
+  .theme-toggle .icon{ width:17px; height:17px; }
+  .theme-toggle.flash{ box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+  .icon-btn{
+    width:38px; height:38px; border-radius: 50%; border:1px solid var(--icon-btn-line);
+    background: var(--icon-btn-bg); color: var(--ink-muted);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition: all .15s ease;
+  }
+  .icon-btn:hover{ color: var(--ink); border-color: var(--panel-line-strong); }
+  .icon-btn.spinning .icon{ animation: spin .8s linear infinite; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .icon-btn .icon{ width:16px; height:16px; }
+
+  /* ---------- Hero card ---------- */
+  .hero-card{
+    max-width:640px; margin: 16px auto 0; padding: 0 20px;
+  }
+  .hero-inner{
+    position:relative; overflow:hidden;
+    background: var(--panel); border:1px solid var(--panel-line); border-radius: var(--radius-lg);
+    padding: 22px 130px 20px 22px; box-shadow: var(--card-shadow);
+  }
+  .hero-inner h3{ margin:0; font-size:18px; line-height:1.35; font-weight:700; color: var(--ink); font-family: var(--font-display); }
+  .hero-inner h3 .grad{
+    background: var(--grad-text); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-inner p{ margin:6px 0 0; font-size:12.5px; color: var(--ink-muted); }
+  .hero-divider{ display:flex; align-items:center; gap:10px; margin-top:16px; max-width:180px; }
+  .hero-divider .line{ flex:1; height:1px; background: var(--panel-line-strong); }
+  .hero-divider .icon{ width:11px; height:11px; color: var(--accent); }
+  .hero-art{
+    position:absolute; right:14px; bottom:0; width:104px; height:104px;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+
+  .settings-panel{ max-width: 640px; margin: 0 auto; padding: 0 20px; }
+  .settings-inner{
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: var(--radius-lg);
+    padding: 16px 18px; display:flex; align-items:center; justify-content:space-between; gap: 12px;
+    max-height:0; overflow:hidden; opacity:0; padding-top:0; padding-bottom:0; margin-top:0;
+    transition: all .25s ease;
+  }
+  .settings-panel.open .settings-inner{
+    max-height:100px; opacity:1; padding-top:16px; padding-bottom:16px; margin-top:10px;
+  }
+  .settings-row-label{ font-size:13px; color: var(--ink-muted); }
+  .lang-toggle{ display:flex; background: var(--search-bg); border-radius: 999px; padding: 3px; border:1px solid var(--panel-line); }
+  .lang-toggle button{
+    border:none; background:transparent; color: var(--ink-muted); padding: 7px 16px;
+    border-radius: 999px; font-size: 13px; font-weight:600; cursor:pointer; transition: all .18s ease;
+    font-family: var(--font-body);
+  }
+  .lang-toggle button.active{ background: var(--accent); color: var(--accent-ink); }
+  .logout-btn{
+    border:none; background:transparent; color: var(--danger); font-size:13px; font-weight:700;
+    cursor:pointer; padding:0; font-family: var(--font-body);
+  }
+
+  /* ---------- Test / Study / Video / PDF mode toggle ---------- */
+  .mode-toggle{
+    display:grid; grid-template-columns: repeat(4, 1fr); background: var(--search-bg);
+    border:1px solid var(--panel-line); border-radius: 18px;
+    padding:6px; margin-bottom:14px; gap:5px;
+  }
+  .mode-toggle button{
+    position:relative;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    border:none; background:transparent; color: var(--ink-muted); padding:11px 4px 9px;
+    border-radius:13px; font-size:11px; font-weight:600; cursor:pointer;
+    transition: transform .15s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+    font-family: var(--font-body); letter-spacing:.1px;
+  }
+  .mode-toggle button .icon{ width:19px; height:19px; transition: transform .18s ease; }
+  .mode-toggle button:active{ transform: scale(.94); }
+  .mode-toggle button.active{ background: var(--grad); color:#fff; font-weight:700;
+    box-shadow: 0 8px 16px -8px rgba(107,92,240,.65); }
+  .mode-toggle button.active .icon{ transform: translateY(-1px) scale(1.05); }
+  [data-theme="dark"] .mode-toggle{ background: var(--panel); }
+  .mode-toggle.cols-3{ grid-template-columns: repeat(3, 1fr); }
+  #btnModeVideo.mode-btn-hidden{ display:none; }
+
+  /* ---------- Search ---------- */
+  .wrap{ max-width: 640px; margin: 0 auto; padding: 16px 20px 60px; }
+  .searchbar{
+    display:flex; align-items:center; gap:8px;
+    background: var(--search-bg); border: 1px solid var(--panel-line); border-radius: 999px;
+    padding: 12px 16px;
+  }
+  .searchbar .icon{ color: var(--ink-faint); width:16px; height:16px; }
+  .searchbar input{
+    flex:1; background:none; border:none; outline:none; color: var(--ink); font-size: 13.5px;
+    font-family: var(--font-body);
+  }
+  .searchbar input::placeholder{ color: var(--ink-faint); }
+
+  .status{
+    margin-top:14px; padding: 12px 16px; border-radius: var(--radius);
+    background: var(--panel); border:1px solid var(--panel-line);
+    font-size: 13px; color: var(--ink-muted); text-align:center;
+  }
+  .status.error{ color: var(--danger); border-color: var(--danger); background: var(--panel); }
+
+  .shelf-title{ display:none; } /* section label folded into cards themselves now */
+
+  #list{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .group-heading{
+    font-family: var(--font-display);
+    font-size: 13px; font-weight:700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin: 14px 2px 2px;
+  }
+  .group-heading:first-child{ margin-top: 0; }
+
+  /* ---------- Index cards (subjects + files) ---------- */
+  .index-card{
+    position:relative; overflow:hidden;
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: var(--radius);
+    padding: 16px 16px 16px 22px; cursor:pointer;
+    display:flex; align-items:center; gap:13px;
+    transition: transform .15s ease, border-color .15s ease;
+    animation: rise .3s ease both;
+    box-shadow: var(--card-shadow);
+  }
+  @keyframes rise{ from{ opacity:0; transform: translateY(6px); } to{ opacity:1; transform:translateY(0); } }
+  .index-card:active{ transform: scale(.99); }
+  .index-card--empty{ opacity: .55; }
+  [data-theme="dark"] .index-card:hover{ border-color: var(--panel-line-strong); }
+  .mode-card{ padding: 18px 16px 18px 22px; margin-bottom: 10px; }
+  .mode-card .card-icon{ width:38px; height:38px; }
+  .mode-card .card-icon .icon{ width:19px; height:19px; }
+  .mode-card .card-name{ font-size: 18px; }
+  .mode-card .card-meta{ margin-top:3px; }
+  .card-accent{
+    position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:4px;
+    background: var(--sw, var(--accent));
+  }
+  .card-icon{
+    width:38px; height:38px; border-radius:50%; background: var(--sw-bg, var(--search-bg));
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card-icon .icon{ width:18px; height:18px; color: var(--sw, var(--accent)); }
+  .card-body{ flex:1; min-width:0; }
+  .card-name{
+    margin:0; font-size: 16.5px; color: var(--ink); font-weight:700;
+    font-family: var(--font-display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .card-meta{ margin:2px 0 0; font-size: 11px; color: var(--ink-faint); }
+  .card-count{ font-size:13px; color: var(--ink-faint); font-family: var(--font-body); font-weight:600; flex-shrink:0; }
+  .card-arrow{ color: var(--ink-faint); flex-shrink:0; width:16px; height:16px; }
+
+  .back-btn{
+    cursor:pointer; color: var(--accent); font-size:13.5px; font-weight:700;
+    margin: 2px 2px 4px; display:inline-flex; align-items:center; gap:6px;
+    user-select:none; font-family: var(--font-body);
+  }
+  .back-btn .icon{ width:14px; height:14px; }
+
+  .skeleton{
+    background: var(--panel); border:1px solid var(--panel-line); border-radius:var(--radius); padding:16px; height:70px;
+    position:relative; overflow:hidden;
+  }
+  .skeleton::after{
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 6%, transparent), transparent);
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer{ from{ transform: translateX(-100%);} to{ transform: translateX(100%);} }
+
+  .empty{
+    color: var(--ink-muted); font-size: 13px; text-align:center; padding: 32px 20px;
+    border: 1px dashed var(--panel-line); border-radius: var(--radius);
+  }
+  .empty .icon{ width:28px; height:28px; margin:0 auto 10px; color: var(--panel-line-strong); display:block; }
+
+  /* ---------- Footer (laurel wreath + quote) ---------- */
+  .page-footer{ text-align:center; padding: 22px 10px 4px; }
+  .page-footer .wreath-row{ display:flex; align-items:center; justify-content:center; gap:14px; }
+  .page-footer .wreath{ width:26px; height:34px; color: var(--accent); opacity:.85; flex-shrink:0; }
+  .page-footer .wreath.right{ transform: scaleX(-1); }
+  .page-footer .foot-text{ font-size:14px; font-weight:700; color: var(--ink); font-family: var(--font-display); }
+  .page-footer .foot-sub{ margin:2px 0 0; font-size:11.5px; color: var(--ink-muted); }
+  .file-footer{ text-align:center; padding: 10px 0 0; }
+  .file-footer span{ font-size: 10.5px; letter-spacing:1px; color: var(--ink-faint); font-family: var(--font-body); }
+
+  /* ---------- Login screen ---------- */
+  #loginScreen{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:60px 20px 40px; position:relative; overflow:hidden;
+    background: #0a0a14;
+  }
+  #loginScreen::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 85% 90%, rgba(79,125,243,.28), transparent 45%),
+      radial-gradient(circle at 8% 15%, rgba(139,92,246,.22), transparent 40%);
+  }
+  .login-doodles{ position:absolute; inset:0; pointer-events:none; opacity:.5; }
+  .login-doodles svg{ position:absolute; color:#5b4fc4; opacity:.55; }
+  .login-content{ position:relative; z-index:1; width:100%; max-width:360px; display:flex; flex-direction:column; align-items:center; }
+  .login-mark-wrap{ position:relative; width:96px; height:96px; margin-bottom:-46px; z-index:2; }
+  .login-mark-ring{
+    position:absolute; inset:0; border-radius:50%;
+    background: conic-gradient(from 180deg, #f97316, #8b5cf6, #4f7df3, #f97316);
+    padding:2px; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    filter: drop-shadow(0 0 16px rgba(139,92,246,.55));
+  }
+  .login-mark{
+    position:absolute; inset:8px; border-radius:50%; background: radial-gradient(circle at 35% 30%, #23233d, #14141f);
+    display:flex; align-items:center; justify-content:center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .login-mark svg{ width:44px; height:44px; }
+  .login-sparkle{ position:absolute; color:#8b5cf6; opacity:.9; }
+  .login-card{
+    width:100%; margin-top:0; padding: 62px 26px 30px; text-align:center;
+    position:relative; border-radius: 26px;
+    background: linear-gradient(180deg, rgba(24,24,40,.9), rgba(14,14,24,.92));
+    border:1px solid transparent;
+    background-clip: padding-box;
+    box-shadow: 0 30px 70px -30px rgba(0,0,0,.7);
+  }
+  .login-card::before{
+    content:""; position:absolute; inset:0; border-radius:26px; padding:1.4px; z-index:-1;
+    background: linear-gradient(135deg, #f97316, #8b5cf6 45%, #4f7df3 100%);
+    opacity:.55;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .login-card h2{ font-family: var(--font-display); margin: 0; font-size:26px; font-weight:800; letter-spacing:-.3px; }
+  .login-card h2 .b1{ color:#fff; }
+  .login-card h2 .b2{ background: var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .login-card p.tag{ color:#9c9dc4; font-size:12.5px; margin:6px 0 26px; }
+  .login-field{ text-align:left; margin-bottom:13px; }
+  .login-field .input-wrap{ position:relative; }
+  .login-field .input-wrap .icon-l{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    width:16px; height:16px; color: #71719c; pointer-events:none;
+  }
+  .login-field .input-wrap .icon-r{
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    width:17px; height:17px; color: #71719c; cursor:pointer; background:none; border:none; padding:0; display:flex;
+  }
+  .login-field input{
+    width:100%; background: rgba(255,255,255,.03); border:1px solid #302f4d; border-radius:12px;
+    padding:14px 14px 14px 40px; color:#f2f2fb; font-size:14px; font-family: var(--font-body); outline:none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .login-field input[type="password"]{ padding-right:40px; }
+  .login-field input:focus{ border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.18); }
+  .login-field input::placeholder{ color:#63628c; }
+  .login-remember{ display:flex; align-items:center; gap:9px; margin:2px 0 18px; }
+  .login-remember input{ display:none; }
+  .login-remember .box{
+    width:18px; height:18px; border-radius:5px; border:1.5px solid #47456b; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; transition: all .15s ease;
+  }
+  .login-remember input:checked + .box{ background: var(--grad); border-color:transparent; }
+  .login-remember .box svg{ width:11px; height:11px; color:#fff; opacity:0; transition: opacity .1s ease; }
+  .login-remember input:checked + .box svg{ opacity:1; }
+  .login-remember label{ font-size:13px; color:#b3b3d4; cursor:pointer; }
+  .login-btn{
+    width:100%; padding:14px; border:none; border-radius:12px;
+    background: var(--grad); color:#fff; font-weight:700; font-size:14.5px; cursor:pointer;
+    font-family: var(--font-body); transition: transform .12s ease, box-shadow .12s ease;
+    box-shadow: 0 14px 30px -12px rgba(107,92,240,.6);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .login-btn:active{ transform: scale(.98); }
+  .login-btn .icon{ width:16px; height:16px; }
+  .login-error{ margin-top:14px; color: var(--danger); font-size:12.5px; display:none; }
+  .login-features{ display:flex; justify-content:center; gap:26px; margin-top:30px; position:relative; z-index:1; }
+  .login-features .feat{ display:flex; flex-direction:column; align-items:center; gap:8px; width:78px; text-align:center; }
+  .login-features .feat .ring{
+    width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    border:1.5px solid var(--fc); color:var(--fc);
+  }
+  .login-features .feat .ring .icon{ width:18px; height:18px; }
+  .login-features .feat span{ font-size:10.5px; color:#9c9dc4; line-height:1.3; }
+  .login-quote{ text-align:center; margin-top:34px; position:relative; z-index:1; }
+  .login-quote .mark{ width:20px; height:20px; color:#8b5cf6; opacity:.8; margin:0 auto 4px; }
+  .login-quote p{ margin:0; color:#e4e4f6; font-size:14px; font-weight:600; font-family: var(--font-display); }
+  .login-quote .rule{ width:64px; height:2px; margin:12px auto 0; border-radius:2px; background: var(--grad); opacity:.6; }
+
+  /* ---------- Exit confirmation ---------- */
+  .exit-overlay{
+    position:fixed; inset:0; background: rgba(8,8,16,.6); display:none;
+    align-items:center; justify-content:center; padding:24px; z-index:999;
+    backdrop-filter: blur(2px);
+  }
+  .exit-overlay.open{ display:flex; }
+  .exit-card{
+    width:100%; max-width:300px; background: var(--panel); border:1px solid var(--panel-line);
+    border-radius: 20px; padding:24px 20px 20px; position:relative;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,.5);
+    animation: rise .25s ease both;
+  }
+  .exit-ribbon{
+    width:44px; height:44px; border-radius:50%; margin:0 auto 12px;
+    background: var(--grad); display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 8px 20px -6px rgba(107,92,240,.55);
+  }
+  .exit-eyebrow{ display:none; }
+  .exit-title{ margin:0 0 6px; font-size:17px; color: var(--ink); font-weight:700; font-family: var(--font-display); text-align:center; }
+  .exit-body{ margin:0 0 18px; font-size:12.5px; color: var(--ink-muted); line-height:1.5; text-align:center; }
+  .exit-actions{ display:flex; flex-direction:column; gap:9px; }
+  .exit-actions button{
+    border-radius:12px; padding:12px; font-size:13.5px; font-family: var(--font-body); cursor:pointer;
+  }
+  .exit-stay{ background: var(--grad); color:#fff; border:none; font-weight:700; }
+  .exit-leave{ background:transparent; color: var(--ink-muted); border:1px solid var(--panel-line-strong); font-weight:600; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-doodles">
+    <svg style="left:8%; top:15%; width:38px; height:38px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4.5h6a2 2 0 0 1 2 2V20a1.8 1.8 0 0 0-1.8-1.5H2z"/><path d="M22 4.5h-6a2 2 0 0 0-2 2V20a1.8 1.8 0 0 1 1.8-1.5H22z"/></svg>
+    <svg style="right:6%; top:12%; width:34px; height:34px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <svg style="left:5%; top:38%; width:30px; height:30px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4a2 2 0 0 0 2 4M17 5h3a2 2 0 0 1-2 4"/></svg>
+    <svg style="right:9%; bottom:30%; width:30px; height:30px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+    <span style="position:absolute; left:22%; top:9%; width:5px; height:5px; border-radius:50%; background:#7c6cf0;"></span>
+    <span style="position:absolute; right:8%; top:44%; width:4px; height:4px; border-radius:50%; background:#4f7df3;"></span>
+    <span style="position:absolute; left:13%; bottom:38%; width:5px; height:5px; border-radius:50%; background:#f97316;"></span>
+  </div>
+  <div class="login-content">
+    <div class="login-mark-wrap">
+      <div class="login-mark-ring"></div>
+      <svg class="login-sparkle" style="left:-4px; top:14px; width:14px; height:14px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
+      <svg class="login-sparkle" style="right:-2px; top:2px; width:10px; height:10px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>
+      <div class="login-mark">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H12v16H6.5A2.5 2.5 0 0 1 4 17.5z" fill="#e9e9f7" stroke="#c9c9e8" stroke-width=".6"/>
+          <path d="M20 6.5A2.5 2.5 0 0 0 17.5 4H12v16h5.5a2.5 2.5 0 0 0 2.5-2.5z" fill="#f5f5fc" stroke="#c9c9e8" stroke-width=".6"/>
+          <path d="M12 3l9 3.4-9 3.4-9-3.4z" fill="#fb923c"/>
+          <path d="M12 9.8v3.3" stroke="#fb923c" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="login-card">
+      <h2><span class="b1" data-i18n="loginBrand1">Test </span><span class="b2" data-i18n="loginBrand2">Library</span></h2>
+      <p class="tag" data-i18n="loginTag">Your Path. Your Practice. Your Success.</p>
+      <form id="loginForm">
+        <div class="login-field">
+          <div class="input-wrap">
+            <span class="icon-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <input type="text" id="loginUser" autocomplete="username" data-i18n-ph="userLabel" placeholder="Username" required>
+          </div>
+        </div>
+        <div class="login-field">
+          <div class="input-wrap">
+            <span class="icon-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <input type="password" id="loginPass" autocomplete="current-password" data-i18n-ph="passLabel" placeholder="Password" required>
+            <button type="button" class="icon-r" id="togglePass" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/><line id="eyeSlash" x1="3" y1="3" x2="21" y2="21" style="display:none;"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="login-remember">
+          <input type="checkbox" id="rememberMe" checked>
+          <label for="rememberMe" class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></label>
+          <label for="rememberMe" data-i18n="rememberMe">Remember me</label>
+        </div>
+        <button type="submit" class="login-btn">
+          <span data-i18n="loginBtn">Log in</span>
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+        <div class="login-error" id="loginError" data-i18n="loginError">Wrong username or password</div>
+      </form>
+    </div>
+    <div class="login-features">
+      <div class="feat" style="--fc:#8b5cf6;">
+        <span class="ring"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V5z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <span data-i18n="featSecure">Secure &amp; Private</span>
+      </div>
+      <div class="feat" style="--fc:#4f7df3;">
+        <span class="ring"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 11 14 9 22 21 10 13 10 13 2"/></svg></span>
+        <span data-i18n="featFast">Fast &amp; Lightweight</span>
+      </div>
+      <div class="feat" style="--fc:#f97316;">
+        <span class="ring"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
+        <span data-i18n="featFocus">Focused Learning</span>
+      </div>
+    </div>
+    <div class="login-quote">
+      <svg class="mark" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 3C6 3 3 6.5 3 10.5 3 13.5 5 16 8 16v5h4v-9c0-5-1.5-9-2.5-9zm10 0c-3.5 0-6.5 3.5-6.5 7.5 0 3 2 5.5 5 5.5v5h4v-9c0-5-1.5-9-2.5-9z"/></svg>
+      <p data-i18n="quote">Discipline today, success tomorrow.</p>
+      <div class="rule"></div>
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+<div class="topbar">
+  <div>
+    <p class="topbar-eyebrow" data-i18n="eyebrow">Card catalog</p>
+    <p class="topbar-title" data-i18n="title">Test Library</p>
+  </div>
+  <div class="topbar-actions">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+      <span class="icon" id="themeIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+    <button class="icon-btn" id="refreshBtn" aria-label="Refresh"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span></button>
+  </div>
+</div>
+<p class="topbar-sub" data-i18n="subtitle" style="display:none;">Tests uploaded to the shared folder appear here for everyone</p>
+<div class="hero-card">
+  <div class="hero-inner">
+    <h3 data-i18n-html="heroLine">Every test you take,<br>brings you <span class="grad">closer to success.</span></h3>
+    <p data-i18n="heroSub">Stay consistent. Keep growing.</p>
+    <div class="hero-divider"><span class="line"></span><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></span><span class="line"></span></div>
+    <div class="hero-art">
+      <svg viewBox="0 0 120 120" width="100%" height="100%">
+        <ellipse cx="60" cy="108" rx="34" ry="5" fill="#000" opacity=".06"/>
+        <rect x="30" y="78" width="52" height="10" rx="2" fill="#8b5cf6"/>
+        <rect x="33" y="68" width="46" height="10" rx="2" fill="#a78bfa"/>
+        <rect x="30" y="58" width="52" height="10" rx="2" fill="#c4b5fd"/>
+        <rect x="34" y="48" width="44" height="10" rx="2" fill="#ec4899"/>
+        <rect x="60" y="20" width="4" height="30" rx="2" fill="#1c1d2e"/>
+        <path d="M46 20h32l-6 10H52z" fill="#1c1d2e"/>
+        <ellipse cx="62" cy="34" rx="20" ry="12" fill="#fbbf24" opacity=".55"/>
+        <circle cx="60" cy="20" r="3" fill="#1c1d2e"/>
+      </svg>
+    </div>
+  </div>
+</div>
+<div class="stats-row" style="display:none;">
+  <span class="dot" id="statusDot"></span><b id="countNum">0</b><span data-i18n="testsWord"> tests</span>
+</div>
+
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-inner">
+    <div class="settings-row-label" data-i18n="langLabel">Language</div>
+    <div class="lang-toggle">
+      <button id="btnEN" class="active">English</button>
+      <button id="btnHI">हिंदी</button>
+    </div>
+  </div>
+  <div class="settings-inner" style="margin-top:8px;">
+    <div class="settings-row-label" data-i18n="loggedInAs">Logged in</div>
+    <button class="logout-btn" id="logoutBtn" data-i18n="logoutBtn">Log out</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="mode-toggle" id="modeToggle">
+    <button id="btnModeTest" class="active">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+      <span data-i18n="modeTestTitle">Test</span>
+    </button>
+    <button id="btnModeStudy">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a2 2 0 0 1 2 2V20a1.8 1.8 0 0 0-1.8-1.5H2z"/><path d="M22 4.5h-6a2 2 0 0 0-2 2V20a1.8 1.8 0 0 1 1.8-1.5H22z"/></svg></span>
+      <span data-i18n="modeStudyTitle">Study</span>
+    </button>
+    <button id="btnModeVideo">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+      <span data-i18n="modeVideoTitle">Video</span>
+    </button>
+    <button id="btnModePdf">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><text x="6.7" y="18" font-size="6.6" stroke="none" fill="currentColor" font-family="sans-serif" font-weight="700">PDF</text></svg></span>
+      <span data-i18n="modePdfTitle">PDF</span>
+    </button>
+  </div>
+  <div class="searchbar">
+    <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
+    <input type="text" id="searchInput" data-i18n-ph="searchPh" placeholder="search index…">
+    <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor" stroke="none"/></svg></span>
+  </div>
+
+  <div class="status" id="status" style="display:none;"></div>
+
+  <div class="shelf-title">
+    <span data-i18n="shelf">Available tests</span>
+  </div>
+  <div id="list"></div>
+  <div class="page-footer">
+    <div class="wreath-row">
+      <svg class="wreath" viewBox="0 0 26 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 33V6"/><path d="M13 8c-4 0-8-2-10-6 5-1 9 1 10 4"/><path d="M13 14c-4 0-8-2-10-6 5-1 9 1 10 4"/><path d="M13 20c-4 0-8-2-10-6 5-1 9 1 10 4"/><path d="M13 26c-4 0-8-2-10-6 5-1 9 1 10 4"/></svg>
+      <div>
+        <p class="foot-text" data-i18n="footerLine1">Discipline today, success tomorrow.</p>
+        <p class="foot-sub" data-i18n="footerLine2">Your journey, your future.</p>
+      </div>
+      <svg class="wreath right" viewBox="0 0 26 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 33V6"/><path d="M13 8c-4 0-8-2-10-6 5-1 9 1 10 4"/><path d="M13 14c-4 0-8-2-10-6 5-1 9 1 10 4"/><path d="M13 20c-4 0-8-2-10-6 5-1 9 1 10 4"/><path d="M13 26c-4 0-8-2-10-6 5-1 9 1 10 4"/></svg>
+    </div>
+  </div>
+  <div class="file-footer"><span id="fileCount">0 cards on file</span></div>
+</div>
+</div>
+
+<div class="exit-overlay" id="exitOverlay">
+  <div class="exit-card">
+    <div class="exit-ribbon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a2 2 0 0 1 2 2V20a1.8 1.8 0 0 0-1.8-1.5H2z"/><path d="M22 4.5h-6a2 2 0 0 0-2 2V20a1.8 1.8 0 0 1 1.8-1.5H22z"/></svg></div>
+    <p class="exit-eyebrow" data-i18n="exitEyebrow">checkout slip</p>
+    <p class="exit-title" data-i18n="exitTitle">Close the library?</p>
+    <p class="exit-body" data-i18n="exitBody">Leaving now will close the app.</p>
+    <div class="exit-actions">
+      <button class="exit-stay" id="exitStayBtn" data-i18n="exitStay">Keep studying</button>
+      <button class="exit-leave" id="exitLeaveBtn" data-i18n="exitLeave">Exit app</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== CONFIGURE THESE VALUES FOR THIS (SECOND) APP ======
+   Yeh teeno values sirf isi naye app ke liye hain. Purane app ki file
+   (jo aapke phone/folder mein hai) mein yeh already bhari hui hain aur
+   waha kuch bhi badalne ki zaroorat nahi — us file ko haath mat lagaiye.
+   Neeche di gayi PASTE_ jagah par apni NAYI values daalein: */
+const API_KEY = "AIzaSyBbZIj6EF4dz3RfqaCSrPKvI5gcvV2mz3E";
+const FOLDER_ID = "1JZUHEDATquttu3RC_lI_M6AWrK_Vkin4";
+/* Paste the Google Apps Script "Web app URL" here after you deploy the
+   NEW session-lock script (template given separately) with the NEW
+   username/password for this second app. This is what enforces "only
+   one logged-in session at a time" — the username/password themselves
+   live in that script, not in this HTML file. */
+const SESSION_API_URL = "https://script.google.com/macros/s/AKfycby6Cce6GVIFJle7vMPF20OywUziIbb6X2D-AfhdQOpjuncExfaHOQgSEX4kYYHE2DPz/exec";
+/* Video tab ko abhi ke liye chhupana hai to false rakho.
+   Jab dobara dikhana ho, sirf true kar dena — baaki kuch nahi badalna. */
+const SHOW_VIDEO_MODE = false;
+/* ===================================== */
+
+// With many people (80-150+) sharing the SAME API_KEY, Google's Drive API
+// "queries per 100 seconds PER USER" limit (default 100) can otherwise
+// bucket everyone together under one identity, since a plain API key (no
+// per-person login) gives Google nothing else to tell users apart by —
+// meaning one busy device could eat into everyone else's quota. Passing a
+// stable-but-anonymous quotaUser value per device tells Google to track
+// each device's 100-requests/100-seconds allowance separately instead.
+// This is just a random ID stored on THIS device — it identifies the
+// device to Google's rate limiter only, nothing personal, and is not the
+// login username.
+function getQuotaUserId(){
+  let id = localStorage.getItem('drive_quota_user_id');
+  if(!id){
+    id = 'dev-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try{ localStorage.setItem('drive_quota_user_id', id); }catch(e){}
+  }
+  return id;
+}
+const QUOTA_USER = getQuotaUserId();
+
+const i18n = {
+  en: {
+    brand: "Test Library", langLabel: "Language", eyebrow: "Card catalog",
+    title: "Test Library", subtitle: "Tests uploaded to the shared folder appear here for everyone",
+    shelf: "Subjects", shelfTests: "Search results", loading: "Loading tests…",
+    errorKey: "Please set your Google API key in the code first.",
+    errorLoad: "Could not load tests. Check your API key and folder sharing settings.",
+    empty: "No subjects found yet", emptySearch: "No tests match your search",
+    emptySubject: "No tests uploaded here yet",
+    searchPh: "search index…", testsWord: " tests", testsCount: " tests",
+    updatedWord: "updated", cardsOnFile: " cards on file",
+    back: "All subjects", general: "General",
+    loginTitle: "Test Library", loginSubtitle: "Enter your username and password to continue",
+    userLabel: "Username", passLabel: "Password", loginBtn: "Log in",
+    loginError: "Wrong username or password", loggedInAs: "Logged in", logoutBtn: "Log out",
+    exitEyebrow: "checkout slip", exitTitle: "Close the library?",
+    exitBody: "Leaving now will close the app.",
+    exitStay: "Keep studying", exitLeave: "Exit app",
+    modeTestTitle: "Test", modeTestSub: "Practice quizzes & mock tests",
+    modeStudyTitle: "Study", modeStudySub: "Chapter notes & documents",
+    modeVideoTitle: "Video", modeVideoSub: "Video lectures",
+    modePdfTitle: "PDF", modePdfSub: "PDF notes & papers",
+    emptySubjectVideo: "No videos uploaded here yet",
+    emptySubjectPdf: "No PDFs uploaded here yet",
+    backHome: "Home", downloadError: "Could not download this file. Please check your internet connection and try again.",
+    heroLine: "Every test you take,<br>brings you <span class=\"grad\">closer to success.</span>",
+    heroSub: "Stay consistent. Keep growing.",
+    footerLine1: "Discipline today, success tomorrow.", footerLine2: "Your journey, your future.",
+    loginBrand1: "Test ", loginBrand2: "Library", loginTag: "Your Path. Your Practice. Your Success.",
+    rememberMe: "Remember me", featSecure: "Secure & Private", featFast: "Fast & Lightweight", featFocus: "Focused Learning",
+    quote: "Discipline today, success tomorrow."
+  },
+  hi: {
+    brand: "टेस्ट लाइब्रेरी", langLabel: "भाषा", eyebrow: "कार्ड कैटलॉग",
+    title: "टेस्ट लाइब्रेरी", subtitle: "शेयर्ड फोल्डर में डाले गए टेस्ट सबको यहां दिखेंगे",
+    shelf: "विषय", shelfTests: "सर्च परिणाम", loading: "टेस्ट लोड हो रहे हैं…",
+    errorKey: "पहले कोड में अपनी Google API key डालिए।",
+    errorLoad: "टेस्ट लोड नहीं हो पाए। API key और फोल्डर की शेयरिंग सेटिंग जांच लीजिए।",
+    empty: "अभी कोई विषय नहीं मिला", emptySearch: "आपकी सर्च से मेल खाता कोई टेस्ट नहीं मिला",
+    emptySubject: "यहाँ अभी कोई टेस्ट नहीं डाला गया",
+    searchPh: "टेस्ट खोजें…", testsWord: " टेस्ट", testsCount: " टेस्ट",
+    updatedWord: "अपडेट", cardsOnFile: " कार्ड्स फ़ाइल में",
+    back: "सभी विषय", general: "सामान्य",
+    loginTitle: "टेस्ट लाइब्रेरी", loginSubtitle: "जारी रखने के लिए यूज़रनेम और पासवर्ड डालिए",
+    userLabel: "यूज़रनेम", passLabel: "पासवर्ड", loginBtn: "लॉग इन करें",
+    loginError: "गलत यूज़रनेम या पासवर्ड", loggedInAs: "लॉग इन है", logoutBtn: "लॉग आउट",
+    exitEyebrow: "चेकआउट स्लिप", exitTitle: "लाइब्रेरी बंद करें?",
+    exitBody: "अभी बाहर जाने से ऐप बंद हो जाएगा।",
+    exitStay: "पढ़ाई जारी रखें", exitLeave: "ऐप बंद करें",
+    modeTestTitle: "टेस्ट", modeTestSub: "प्रैक्टिस क्विज़ और मॉक टेस्ट",
+    modeStudyTitle: "स्टडी", modeStudySub: "चैप्टर नोट्स और डॉक्यूमेंट्स",
+    modeVideoTitle: "वीडियो", modeVideoSub: "वीडियो लेक्चर",
+    modePdfTitle: "PDF", modePdfSub: "PDF नोट्स और पेपर",
+    emptySubjectVideo: "यहाँ अभी कोई वीडियो नहीं डाला गया",
+    emptySubjectPdf: "यहाँ अभी कोई PDF नहीं डाला गया",
+    backHome: "होम", downloadError: "फ़ाइल डाउनलोड नहीं हो पाई। कृपया अपना इंटरनेट कनेक्शन जांचें और फिर से कोशिश करें।",
+    heroLine: "जो भी टेस्ट दो,<br>वो तुम्हें ले जाएगा <span class=\"grad\">सफलता के करीब।</span>",
+    heroSub: "लगातार बने रहो। आगे बढ़ते रहो।",
+    footerLine1: "आज अनुशासन, कल सफलता।", footerLine2: "आपका सफ़र, आपका भविष्य।",
+    loginBrand1: "टेस्ट ", loginBrand2: "लाइब्रेरी", loginTag: "आपका रास्ता। आपकी प्रैक्टिस। आपकी सफलता।",
+    rememberMe: "मुझे याद रखें", featSecure: "सुरक्षित और निजी", featFast: "तेज़ और हल्का", featFocus: "फोकस्ड लर्निंग",
+    quote: "आज अनुशासन, कल सफलता।"
+  }
+};
+let currentLang = 'en';
+let cachedSubjects = [];   // [{ id, name, files: [{id,name,modifiedTime}] }]
+let currentMode = 'test';  // 'test' or 'study' — a filter/toggle now, not a nav level
+let currentSubject = null; // null => showing the subject list
+let searchTerm = '';
+let exitConfirmed = false; // true while the popstate triggered by "Exit app" is in flight
+
+const ICONS = {
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>',
+  pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><text x="7" y="18" font-size="7" stroke="none" fill="currentColor" font-family="sans-serif" font-weight="700">PDF</text></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5.5-5.5a1.5 1.5 0 0 0-2.12 0L4 19"/></svg>',
+  subject: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8l-3 6a3 3 0 0 0 6 0z"/><path d="M19 8l-3 6a3 3 0 0 0 6 0z"/><path d="M5 8h14"/><path d="M8 21h8"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>',
+  landmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 21 8 3 8"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.4 14.7A8.5 8.5 0 0 1 9.3 3.6a8.5 8.5 0 1 0 11.1 11.1z"/></svg>',
+  docx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><text x="6.3" y="18" font-size="6.2" stroke="none" fill="currentColor" font-family="sans-serif" font-weight="700">DOC</text></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a2 2 0 0 1 2 2V20a1.8 1.8 0 0 0-1.8-1.5H2z"/><path d="M22 4.5h-6a2 2 0 0 0-2 2V20a1.8 1.8 0 0 1 1.8-1.5H22z"/></svg>'
+};
+
+const SWATCHES = ['purple', 'blue', 'coral', 'teal', 'pink'];
+const SWATCH_ICONS = [ICONS.scale, ICONS.map, ICONS.landmark, ICONS.chart, ICONS.subject];
+
+function iconForFile(f){
+  if(f.type === 'pdf') return ICONS.pdf;
+  if(f.type === 'image') return ICONS.image;
+  if(f.type === 'docx') return ICONS.docx;
+  if(f.type === 'video') return ICONS.video;
+  return ICONS.file;
+}
+
+// A subject folder can hold quiz files, .docx chapter notes, videos, and
+// PDFs all mixed together — this splits them by the currently chosen mode
+// so each tab only ever shows its own file type: "Test" -> quiz-type
+// (html) + images, "Study" -> .docx, "Video" -> video files, "PDF" -> pdf files.
+function filesForMode(files){
+  if(currentMode === 'study') return files.filter(f => f.type === 'docx');
+  if(currentMode === 'video') return files.filter(f => f.type === 'video');
+  if(currentMode === 'pdf')   return files.filter(f => f.type === 'pdf');
+  return files.filter(f => f.type !== 'docx' && f.type !== 'video' && f.type !== 'pdf');
+}
+
+function applyLang(){
+  const t = i18n[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(t[key]) el.textContent = t[key];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    const key = el.getAttribute('data-i18n-ph');
+    if(t[key]) el.placeholder = t[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    const key = el.getAttribute('data-i18n-html');
+    if(t[key]) el.innerHTML = t[key];
+  });
+  document.getElementById('btnEN').classList.toggle('active', currentLang==='en');
+  document.getElementById('btnHI').classList.toggle('active', currentLang==='hi');
+  document.documentElement.lang = currentLang;
+  // Subject/search views re-render their own back-button / heading text
+  // when the language changes, so re-render if we're not on the root list.
+  if(currentSubject || searchTerm) render();
+}
+
+/* ---------- Light / dark theme (reading-lamp toggle) ---------- */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeIcon').innerHTML = theme === 'dark' ? ICONS.moon : ICONS.sun;
+}
+function initTheme(){
+  const saved = localStorage.getItem('theme');
+  const theme = (saved === 'dark' || saved === 'light')
+    ? saved
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(theme);
+}
+initTheme();
+document.getElementById('themeToggle').addEventListener('click', function(){
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  applyTheme(next);
+  localStorage.setItem('theme', next);
+  // Brief flash on the knob only at the moment of switching — the toggle
+  // stays flat/quiet the rest of the time.
+  this.classList.add('flash');
+  setTimeout(()=> this.classList.remove('flash'), 350);
+});
+
+/* ---------- Step-by-step back navigation + exit confirmation ----------
+   Root list <-> a subject's tests <-> (leaving to open a file) are each
+   their own history entry, so the hardware/WebView back button steps
+   back one level at a time instead of closing the app immediately. Only
+   pressing back while already at the root list shows the exit dialog. */
+function openSubject(s){
+  currentSubject = s;
+  searchTerm = '';
+  document.getElementById('searchInput').value = '';
+  history.pushState({ view: 'subject', id: s.id }, '', location.pathname);
+  render();
+}
+
+function initHistoryGuard(){
+  // IMPORTANT: must keep the current query string (?mode=&subject=&search=)
+  // here, not location.pathname — restoreFromUrl() below reads those params
+  // right after this runs. Stripping them here (the old bug) meant every
+  // "back" from a test/video/PDF/study viewer always landed on the root
+  // subject list instead of the exact subject/search you were on, because
+  // by the time restoreFromUrl() looked at location.search it was already
+  // empty. restoreFromUrl() does its own pushState afterwards that cleans
+  // the URL back down to the bare pathname once it's done reading it.
+  history.pushState({ guard: true }, '', location.href);
+}
+
+function restoreFromUrl(){
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode');
+  const sid = params.get('subject');
+  const sTerm = params.get('search');
+  if(mode === 'test' || mode === 'study' || mode === 'pdf') currentMode = mode;
+  else if(mode === 'video' && SHOW_VIDEO_MODE) currentMode = mode;
+  if(sid){
+    const found = cachedSubjects.find(s => s.id === sid);
+    if(found){
+      currentSubject = found;
+      history.pushState({ view: 'subject', id: found.id }, '', location.pathname);
+    }
+  } else if(sTerm){
+    searchTerm = sTerm.toLowerCase();
+    document.getElementById('searchInput').value = sTerm;
+    history.pushState({ view: 'search' }, '', location.pathname);
+  }
+  render();
+}
+
+function showExitDialog(){ document.getElementById('exitOverlay').classList.add('open'); }
+function hideExitDialog(){ document.getElementById('exitOverlay').classList.remove('open'); }
+
+// Best-effort cascade through every native "close the app" bridge that any
+// of the common WebView APK builders might inject into the page. Only one
+// of these will actually exist in any given build (or none, if the builder
+// doesn't expose one at all) — the try/catch around each means a missing
+// bridge is silently skipped instead of throwing. Returns true the moment
+// one of them appears to exist and was called.
+function attemptNativeExit(){
+  var tried = false;
+  try{ if(window.Android && typeof window.Android.exitApp === 'function'){ window.Android.exitApp(); tried = true; } }catch(e){}
+  try{ if(!tried && window.Android && typeof window.Android.closeApp === 'function'){ window.Android.closeApp(); tried = true; } }catch(e){}
+  try{ if(!tried && window.Android && typeof window.Android.finish === 'function'){ window.Android.finish(); tried = true; } }catch(e){}
+  try{ if(!tried && window.Appilix && typeof window.Appilix.exitApp === 'function'){ window.Appilix.exitApp(); tried = true; } }catch(e){}
+  try{ if(!tried && window.webintoapp && typeof window.webintoapp.exitApp === 'function'){ window.webintoapp.exitApp(); tried = true; } }catch(e){}
+  try{ if(!tried && typeof window.MedianExit === 'function'){ window.MedianExit(); tried = true; } }catch(e){}
+  try{ if(!tried && typeof window.gonative_exit === 'function'){ window.gonative_exit(); tried = true; } }catch(e){}
+  try{ if(!tried && navigator.app && typeof navigator.app.exitApp === 'function'){ navigator.app.exitApp(); tried = true; } }catch(e){} // legacy Cordova
+  try{ if(!tried && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exitApp){ window.webkit.messageHandlers.exitApp.postMessage('exit'); tried = true; } }catch(e){}
+  return tried;
+}
+
+document.getElementById('exitStayBtn').addEventListener('click', hideExitDialog);
+document.getElementById('exitLeaveBtn').addEventListener('click', function(){
+  hideExitDialog();
+  // Flag this so the popstate handler below (which normally re-shows the
+  // exit dialog whenever it sees a back-navigation at the true root) lets
+  // THIS particular back-navigation through instead of intercepting it.
+  exitConfirmed = true;
+
+  var usedBridge = attemptNativeExit();
+  try{ window.close(); }catch(e){}
+
+  // Collapse the ENTIRE in-page history stack in one jump, not just the
+  // single "guard" entry a plain history.back() removed before — that was
+  // the actual reason "Exit app" looked like it did nothing: it silently
+  // popped one internal SPA state and left you looking at the exact same
+  // screen, with nowhere for the app-wrapper to detect "no more history"
+  // until several more back presses. Browsers coalesce a multi-step
+  // history.go() into a single navigation/popstate, so this is safe.
+  if(history.length > 1){
+    history.go(-(history.length - 1));
+  } else {
+    history.back();
+  }
+
+  // If, after all that, the app is still sitting here a moment later, none
+  // of the tricks above actually closed it — that means this specific
+  // WebView-APK builder doesn't expose ANY of the script-based exit hooks
+  // this page knows how to call, so it can only be closed by an actual
+  // hardware/gesture back press, or by turning on that builder's own
+  // "exit confirmation" / "double back to exit" dashboard setting (this is
+  // a limitation of the WebView wrapper, not something a web page can force
+  // its way around). Let the person know instead of leaving them guessing.
+  setTimeout(function(){
+    if(!usedBridge && document.visibilityState !== 'hidden'){
+      var t = i18n[currentLang];
+      var msg = currentLang === 'hi'
+        ? 'ऐप को पूरी तरह बंद करने के लिए फोन का बैक बटन दबाएँ।'
+        : 'Press your phone\'s back button to fully close the app.';
+      showToast(msg);
+    }
+  }, 500);
+});
+
+function showToast(msg){
+  var el = document.getElementById('exitToast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'exitToast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:34px;transform:translateX(-50%);'
+      + 'background:rgba(20,20,32,.95);color:#fff;padding:11px 20px;border-radius:999px;'
+      + 'font-family:Poppins,sans-serif;font-size:13px;font-weight:600;z-index:9999;'
+      + 'box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s;pointer-events:none;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  requestAnimationFrame(function(){ el.style.opacity = '1'; });
+  clearTimeout(el._hideT);
+  el._hideT = setTimeout(function(){ el.style.opacity = '0'; }, 2600);
+}
+
+function handleBackPress(){
+  if(document.getElementById('app').style.display === 'none') return false; // not logged in yet
+  if(searchTerm){
+    searchTerm = '';
+    document.getElementById('searchInput').value = '';
+    render();
+  } else if(currentSubject){
+    currentSubject = null;
+    render();
+  } else {
+    // Already at the true root (subject list) — this back press would
+    // otherwise leave the app, so intercept it and show the confirmation
+    // instead.
+    showExitDialog();
+  }
+  return true;
+}
+
+window.addEventListener('popstate', function(){
+  if(exitConfirmed){
+    // This popstate is the one WE triggered from the "Exit app" button —
+    // don't re-show the dialog and don't restore the guard state, or the
+    // user would never actually get to leave.
+    exitConfirmed = false;
+    return;
+  }
+  if(!handleBackPress()) return;
+  if(!searchTerm && !currentSubject){
+    // Restore the guard state so the NEXT back press lands here again
+    // instead of the browser thinking it already left this entry.
+    history.pushState({ guard: true }, '', location.pathname);
+  }
+});
+
+// Some WebView-based APK wrappers (WebIntoApp, Appilix, Median, Cordova-style
+// shells, etc.) forward the phone's hardware/gesture back press into the page
+// as a 'backbutton' custom event and/or a keydown with keyCode 4, instead of
+// letting it drive the browser's own history — so we listen for those too and
+// run the exact same step-back logic. If a wrapper does neither of these AND
+// doesn't call the WebView's own goBack()/canGoBack() on back press, this
+// cannot be intercepted from the page at all — that specific "override the
+// hardware back button" behaviour has to be turned on in the app-builder's
+// own dashboard settings (the same category of setting as the toolbar one).
+document.addEventListener('backbutton', function(e){
+  e.preventDefault();
+  handleBackPress();
+}, false);
+document.addEventListener('keydown', function(e){
+  if(e.keyCode === 4){
+    e.preventDefault();
+    handleBackPress();
+  }
+});
+
+if(!SHOW_VIDEO_MODE){
+  document.getElementById('btnModeVideo').classList.add('mode-btn-hidden');
+  document.getElementById('modeToggle').classList.add('cols-3');
+}
+
+document.getElementById('btnModeTest').addEventListener('click', ()=> chooseMode('test'));
+document.getElementById('btnModeStudy').addEventListener('click', ()=> chooseMode('study'));
+document.getElementById('btnModeVideo').addEventListener('click', ()=> chooseMode('video'));
+document.getElementById('btnModePdf').addEventListener('click', ()=> chooseMode('pdf'));
+
+document.getElementById('settingsBtn').addEventListener('click', ()=>{
+  document.getElementById('settingsPanel').classList.toggle('open');
+});
+document.getElementById('btnEN').addEventListener('click', ()=>{ currentLang='en'; localStorage.setItem('lang','en'); applyLang(); render(); });
+document.getElementById('btnHI').addEventListener('click', ()=>{ currentLang='hi'; localStorage.setItem('lang','hi'); applyLang(); render(); });
+document.getElementById('refreshBtn').addEventListener('click', loadFiles);
+document.getElementById('searchInput').addEventListener('input', e=>{
+  const wasEmpty = !searchTerm;
+  searchTerm = e.target.value.trim().toLowerCase();
+  if(wasEmpty && searchTerm){
+    history.pushState({ view: 'search' }, '', location.pathname);
+  }
+  render();
+});
+
+function setStatus(msg, isError){
+  const el = document.getElementById('status');
+  if(!msg){ el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.textContent = msg;
+  el.classList.toggle('error', !!isError);
+}
+
+function showSkeletons(){
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  for(let i=0;i<6;i++){
+    const s = document.createElement('div');
+    s.className = 'skeleton';
+    list.appendChild(s);
+  }
+}
+
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+
+// Which file types show up in the library, and how to recognize each one
+// (either by Drive's mimeType or by filename extension as a fallback).
+const FILE_MATCHERS = [
+  { type: 'html',  mimes: ['text/html'], ext: /\.html?$/i },
+  { type: 'pdf',   mimes: ['application/pdf'], ext: /\.pdf$/i },
+  { type: 'image', mimes: ['image/png','image/jpeg','image/gif','image/webp'], ext: /\.(png|jpe?g|gif|webp)$/i },
+  { type: 'docx',  mimes: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ext: /\.docx$/i },
+  { type: 'video', mimes: ['video/mp4','video/webm','video/quicktime','video/x-matroska','video/x-msvideo','video/3gpp','video/x-ms-wmv','video/x-flv','video/ogg'], ext: /\.(mp4|webm|mov|mkv|avi|3gp|wmv|flv|m4v|ogv)$/i }
+];
+
+function detectFileType(f){
+  for(const m of FILE_MATCHERS){
+    if(m.mimes.includes(f.mimeType) || m.ext.test(f.name)) return m.type;
+  }
+  return null;
+}
+
+// ---------- Rate-limit-safe Drive API access ----------
+// A big Drive tree (many subject folders, deep nesting) used to be walked
+// one request at a time, fully sequentially. With 15-20+ subjects and lots
+// of nested folders that means a long chain of awaited requests — slow,
+// and if Drive's free-tier rate limit (roughly 100 requests / 100 seconds
+// per user) gets crossed partway through, a single failed request used to
+// abort the whole load and show "Could not load tests".
+//
+// Fix has two parts:
+//  1. A small concurrency pool caps how many requests are in flight at
+//     once (instead of unlimited-parallel or one-at-a-time), so we go
+//     faster than sequential without hammering the API.
+//  2. Any request that comes back rate-limited (HTTP 429 / quota /
+//     "rate limit" in the error) is retried automatically with
+//     exponential backoff instead of failing the whole load immediately.
+const MAX_CONCURRENT_DRIVE_REQUESTS = 8;
+let activeDriveRequests = 0;
+const driveRequestQueue = [];
+
+function runDriveQueue(){
+  while(activeDriveRequests < MAX_CONCURRENT_DRIVE_REQUESTS && driveRequestQueue.length){
+    const job = driveRequestQueue.shift();
+    activeDriveRequests++;
+    job.fn().then(job.resolve, job.reject).finally(()=>{
+      activeDriveRequests--;
+      runDriveQueue();
+    });
+  }
+}
+function queueDriveRequest(fn){
+  return new Promise((resolve, reject)=>{
+    driveRequestQueue.push({ fn, resolve, reject });
+    runDriveQueue();
+  });
+}
+
+async function fetchFolderChildren(folderId){
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,modifiedTime)&key=${API_KEY}&quotaUser=${QUOTA_USER}`;
+  const MAX_RETRIES = 5;
+  for(let attempt = 0; ; attempt++){
+    const { res, data } = await queueDriveRequest(async () => {
+      const res = await fetch(url);
+      const data = await res.json();
+      return { res, data };
+    });
+    if(!data.error) return data.files || [];
+    const isRateLimited = res.status === 429
+      || data.error.status === 'RESOURCE_EXHAUSTED'
+      || /rate limit|quota/i.test(data.error.message || '');
+    if(isRateLimited && attempt < MAX_RETRIES){
+      // Exponential backoff with a little jitter: 1s, 2s, 4s, 8s, 16s...
+      const delay = Math.min(1000 * Math.pow(2, attempt), 16000) + Math.random() * 400;
+      await new Promise(r => setTimeout(r, delay));
+      continue;
+    }
+    throw new Error(data.error.message);
+  }
+}
+
+// Recursively walk the folder tree (up to a safe depth) and collect
+// html test files, tagging each with the subject (its parent folder name).
+// Sibling folders are fetched in parallel (Promise.all) rather than one
+// after another — the concurrency pool above keeps this safe even for
+// wide, deep trees.
+async function collectFilesRecursively(folderId, subjectName, depth){
+  if(depth > 4) return [];
+  const children = await fetchFolderChildren(folderId);
+  const subfolders = children.filter(f => f.mimeType === FOLDER_MIME);
+  const files = children.filter(f =>
+    f.mimeType !== FOLDER_MIME && detectFileType(f)
+  );
+  let results = files.map(f => ({ ...f, subject: subjectName, type: detectFileType(f) }));
+  const nestedResultSets = await Promise.all(
+    subfolders.map(sub => collectFilesRecursively(sub.id, sub.name, depth + 1))
+  );
+  nestedResultSets.forEach(nested => { results = results.concat(nested); });
+  return results;
+}
+
+// ---------- Video quality variants ----------
+// Google Drive stores exactly one file per video — there is no built-in
+// concept of "the same video at 360p/720p/1080p". Previously the quality
+// menu offered three options that all silently pointed at the same file,
+// so picking a different one visibly did nothing (that's the "quality
+// switching doesn't work" bug). This looks for genuine sibling files
+// instead: if a subject folder contains e.g. "Lecture 1.mp4",
+// "Lecture 1 720p.mp4" and "Lecture 1 360p.mp4" (any of _ - space as a
+// separator, "p" suffix optional), those are treated as real quality
+// variants of the same video and the menu is built only from what
+// actually exists. If a video has no such siblings, the quality button
+// is hidden instead of showing options that don't do anything real.
+function stripQualityToken(name){
+  return name.replace(/\.[^.]+$/, '')
+    .replace(/[\s_\-]*\(?\b(2160|1440|1080|720|480|360|240)p?\)?\s*$/i, '')
+    .trim().toLowerCase();
+}
+function detectQualityToken(name){
+  const m = name.match(/\b(2160|1440|1080|720|480|360|240)p?\b/i);
+  return m ? m[1] : null;
+}
+function findQualityVariants(file){
+  const base = stripQualityToken(file.name);
+  const variants = {};
+  cachedSubjects.forEach(s=>{
+    s.files.forEach(f=>{
+      if(f.type !== 'video') return;
+      if(stripQualityToken(f.name) !== base) return;
+      const q = detectQualityToken(f.name);
+      if(q) variants[q] = f.id;
+    });
+  });
+  return variants; // e.g. { "720": "<driveFileId>", "360": "<driveFileId>" }
+}
+
+function naturalSort(a, b){
+  return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+// ---------- Instant-paint cache ----------
+// A full fresh scan of a large Drive tree can take a couple of minutes
+// (see the rate-limit notes above) — that used to mean a blank skeleton
+// screen for the whole wait, every single time the app opened. Now the
+// last successful result is cached in localStorage and shown instantly;
+// a fresh scan still runs behind it and silently replaces it once ready,
+// so re-opening the app (or coming "back" from a viewer) feels instant
+// even though the real Drive data is still being fetched underneath.
+const SUBJECTS_CACHE_KEY = 'test_library_subjects_cache_v1';
+function loadCachedSubjectsFromStorage(){
+  try{
+    const raw = localStorage.getItem(SUBJECTS_CACHE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed.subjects) ? parsed.subjects : null;
+  }catch(e){ return null; }
+}
+function saveSubjectsToCache(subjects){
+  try{ localStorage.setItem(SUBJECTS_CACHE_KEY, JSON.stringify({ subjects, savedAt: Date.now() })); }
+  catch(e){ /* storage full/unavailable — caching is just an optimization, safe to skip */ }
+}
+
+async function loadFiles(){
+  const t = i18n[currentLang];
+  const refreshBtn = document.getElementById('refreshBtn');
+  if(!API_KEY || API_KEY.includes('PASTE_')){
+    setStatus(t.errorKey, true);
+    document.getElementById('statusDot').classList.add('err');
+    return;
+  }
+
+  // Coming "back" out of a video/PDF/test/docx viewer reloads this page
+  // with ?mode=&subject=&search= in the URL (see makeReturnScript()), and
+  // restoreFromUrl() is what jumps back to that exact subject/mode. The
+  // bug this fixes: restoreFromUrl() used to only run after loadFiles()
+  // fully finished — every single time — so on "back" you'd briefly see
+  // the default root/Test view (whatever render() shows meanwhile), then
+  // snap to where you actually were once the full background load
+  // finished. Now it runs as soon as the wanted subject is actually
+  // available (from cache almost always, immediately) instead of waiting
+  // for a fresh Drive scan. restored/tryRestore guard against running it
+  // more than once, since each run does its own history.pushState().
+  const params = new URLSearchParams(location.search);
+  const wantedSubjectId = params.get('subject');
+  let restored = false;
+  function tryRestore(){
+    if(restored) return;
+    if(wantedSubjectId && !cachedSubjects.find(s => s.id === wantedSubjectId)) return; // not loaded yet
+    restored = true;
+    restoreFromUrl();
+  }
+
+  const cached = loadCachedSubjectsFromStorage();
+  const hadCache = !!(cached && cached.length);
+  if(hadCache){
+    // Paint last-known data immediately instead of a blank skeleton, and
+    // jump straight to the right subject/mode from it if possible.
+    cachedSubjects = cached;
+    tryRestore();
+    if(!restored) render();
+    setStatus(t.loading, false);
+  } else {
+    showSkeletons();
+  }
+
+  refreshBtn.classList.add('spinning');
+  try{
+    const topChildren = await fetchFolderChildren(FOLDER_ID);
+    const subjectFolders = topChildren.filter(f => f.mimeType === FOLDER_MIME);
+    const rootFiles = topChildren.filter(f =>
+      f.mimeType !== FOLDER_MIME && detectFileType(f)
+    );
+
+    // On a cold start (no cache yet) subjects are painted one by one as
+    // each finishes, instead of the screen staying blank until every
+    // single subject folder has been fully walked — with 15-20+ subjects
+    // that first-result wait used to BE the whole ~3 minutes. It also
+    // lets tryRestore() catch the exact moment the wanted subject shows
+    // up, rather than waiting for every other subject too.
+    const freshSubjects = [];
+    await Promise.all(subjectFolders.map(async folder => {
+      const files = await collectFilesRecursively(folder.id, folder.name, 0);
+      files.sort(naturalSort);
+      freshSubjects.push({ id: folder.id, name: folder.name, files });
+      if(!hadCache){
+        cachedSubjects = [...freshSubjects].sort(
+          (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+        );
+        tryRestore();
+        if(!restored) render();
+      }
+    }));
+
+    if(rootFiles.length){
+      const files = rootFiles.map(f => ({ ...f, subject: t.general, type: detectFileType(f) }));
+      files.sort(naturalSort);
+      freshSubjects.push({ id: '__root__', name: t.general, files });
+    }
+    freshSubjects.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+    cachedSubjects = freshSubjects;
+    saveSubjectsToCache(freshSubjects);
+    document.getElementById('statusDot').classList.remove('err');
+    setStatus('', false);
+    // Fallback: covers a wanted subject that still wasn't found (e.g. a
+    // brand-new folder not in the old cache, or no cache at all yet).
+    tryRestore();
+    if(!restored) render();
+  }catch(err){
+    console.error(err);
+    setStatus(t.errorLoad, true);
+    document.getElementById('statusDot').classList.add('err');
+    if(!hadCache) document.getElementById('list').innerHTML = '';
+    // If we had cache, leave the last-known list on screen rather than
+    // wiping it — a failed background refresh shouldn't blank the app.
+    tryRestore();
+  }finally{
+    refreshBtn.classList.remove('spinning');
+  }
+}
+
+function render(){
+  document.getElementById('btnModeTest').classList.toggle('active', currentMode === 'test');
+  document.getElementById('btnModeStudy').classList.toggle('active', currentMode === 'study');
+  document.getElementById('btnModeVideo').classList.toggle('active', currentMode === 'video');
+  document.getElementById('btnModePdf').classList.toggle('active', currentMode === 'pdf');
+  updateStatsForMode();
+  if(searchTerm){
+    renderSearchResults();
+  } else if(currentSubject){
+    renderSubjectTests(currentSubject);
+  } else {
+    renderSubjectsList();
+  }
+}
+
+function updateStatsForMode(){
+  const total = cachedSubjects.reduce((sum, s) => sum + filesForMode(s.files).length, 0);
+  document.getElementById('countNum').textContent = total;
+}
+
+function setFileFooter(text){
+  const el = document.getElementById('fileCount');
+  if(text){ el.textContent = '• ' + text.trim() + ' •'; el.parentElement.style.display = 'block'; }
+  else { el.parentElement.style.display = 'none'; }
+}
+
+function chooseMode(mode){
+  if(currentMode === mode) return;
+  currentMode = mode;
+  // Mode is just a filter on whatever screen you're already looking at —
+  // it doesn't push a history entry, so switching it never affects the
+  // back button / exit-confirmation behaviour.
+  render();
+}
+
+function buildBookCard(f, idx){
+  const div = document.createElement('div');
+  div.className = 'index-card';
+  div.style.animationDelay = (idx * 0.03) + 's';
+  const date = new Date(f.modifiedTime).toLocaleDateString(currentLang==='hi' ? 'hi-IN':'en-IN');
+  div.innerHTML = `
+    <div class="card-accent"></div>
+    <div class="card-icon"><span class="icon">${iconForFile(f)}</span></div>
+    <div class="card-body">
+      <p class="card-name">${escapeHtml(f.name)}</p>
+      <p class="card-meta">${date}</p>
+    </div>
+    <span class="icon card-arrow">${ICONS.chevron}</span>
+  `;
+  div.addEventListener('click', ()=>openFile(f));
+  return div;
+}
+
+function renderSubjectsList(){
+  const t = i18n[currentLang];
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  if(cachedSubjects.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.innerHTML = `<span class="icon">${ICONS.inbox}</span>${t.empty}`;
+    list.appendChild(empty);
+    setFileFooter('');
+    return;
+  }
+  cachedSubjects.forEach((s, idx)=>{
+    const count = filesForMode(s.files).length;
+    const swatch = SWATCHES[idx % SWATCHES.length];
+    const icon = SWATCH_ICONS[idx % SWATCH_ICONS.length];
+    const div = document.createElement('div');
+    div.className = `index-card swatch-${swatch}` + (count === 0 ? ' index-card--empty' : '');
+    div.style.animationDelay = (idx * 0.03) + 's';
+    div.innerHTML = `
+      <div class="card-accent"></div>
+      <div class="card-icon"><span class="icon">${icon}</span></div>
+      <div class="card-body"><p class="card-name">${escapeHtml(s.name)}</p></div>
+      <span class="card-count">${count}</span>
+      <span class="icon card-arrow">${ICONS.chevron}</span>
+    `;
+    div.addEventListener('click', ()=> openSubject(s));
+    list.appendChild(div);
+  });
+  setFileFooter(cachedSubjects.length + t.cardsOnFile);
+}
+
+function renderSubjectTests(subject){
+  const t = i18n[currentLang];
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  setFileFooter('');
+
+  const back = document.createElement('div');
+  back.className = 'back-btn';
+  back.innerHTML = `<span class="icon">${ICONS.back}</span>${t.back}`;
+  back.addEventListener('click', ()=> history.back());
+  list.appendChild(back);
+
+  const files = filesForMode(subject.files);
+  if(files.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    const msg = currentMode === 'video' ? t.emptySubjectVideo
+      : currentMode === 'pdf' ? t.emptySubjectPdf
+      : t.emptySubject;
+    empty.innerHTML = `<span class="icon">${ICONS.inbox}</span>${msg}`;
+    list.appendChild(empty);
+    return;
+  }
+  files.forEach((f, idx)=> list.appendChild(buildBookCard(f, idx)));
+}
+
+function renderSearchResults(){
+  const t = i18n[currentLang];
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  setFileFooter('');
+
+  const allFiles = [];
+  cachedSubjects.forEach(s => filesForMode(s.files).forEach(f => allFiles.push({ ...f, subject: s.name })));
+  const filtered = allFiles.filter(f => f.name.toLowerCase().includes(searchTerm));
+
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty"><span class="icon">${ICONS.search}</span>${t.emptySearch}</div>`;
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach(f=>{
+    if(!groups[f.subject]) groups[f.subject] = [];
+    groups[f.subject].push(f);
+  });
+
+  let idx = 0;
+  Object.keys(groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })).forEach(subject=>{
+    const heading = document.createElement('div');
+    heading.className = 'group-heading';
+    heading.textContent = subject;
+    list.appendChild(heading);
+    groups[subject].forEach(f=>{ list.appendChild(buildBookCard(f, idx)); idx++; });
+  });
+}
+
+
+function makeReturnScript(){
+  // Built here, BEFORE document.write() replaces the current document, so
+  // we can still read currentMode/currentSubject/searchTerm from this
+  // app's JS state. The tag text is assembled with string concatenation
+  // on purpose (the closing tag is never written as one contiguous piece
+  // in this file) so the browser's initial parse of THIS page isn't
+  // confused by it — it only becomes a real element once document.write()
+  // parses the freshly assembled HTML as the NEW document.
+  const base = location.origin + location.pathname;
+  let target = base;
+  if(currentMode){
+    target = base + '?mode=' + currentMode;
+    if(currentSubject) target += '&subject=' + encodeURIComponent(currentSubject.id);
+    else if(searchTerm) target += '&search=' + encodeURIComponent(searchTerm);
+  }
+  const js = "(function(){try{history.pushState({fromLibrary:true},'',location.href);}catch(e){}"
+    + "window.addEventListener('popstate',function(){location.href=" + JSON.stringify(target) + ";});"
+    + "})();";
+  return '<' + 'script>' + js + '<' + '/script>';
+}
+
+async function openFile(file){
+  const url = `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media&key=${API_KEY}&quotaUser=${QUOTA_USER}`;
+  const t = i18n[currentLang];
+
+  const returnScript = makeReturnScript();
+
+  if(file.type === 'docx'){
+    // Render the Word doc's own content directly (continuous, scrollable —
+    // like a document, not a paginated PDF-style preview), using mammoth
+    // (loaded from the CDN in <head>) to turn the .docx into HTML.
+    try{
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('fetch failed: ' + res.status);
+      const arrayBuffer = await res.arrayBuffer();
+      const result = await mammoth.convertToHtml({ arrayBuffer });
+      const styledHtml = styleDocxContent(result.value);
+      document.open();
+      document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>${escapeHtml(file.name)}</title>
+        <style>
+          body{ margin:0; background:#0b0c17; color:#eceefb; font-family:'Poppins',sans-serif; line-height:1.7; }
+          .docx-wrap{ max-width:720px; margin:0 auto; padding:26px 20px 60px; }
+
+          /* Main title(s) — warm gold-to-orange, the "hero" colour of the page */
+          h1{ font-family:'Poppins',sans-serif; font-weight:800; background:linear-gradient(90deg,#fde68a,#fbbf24,#fb923c); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1.32; }
+          /* Secondary headings — cool violet-to-blue, for contrast against h1 */
+          h2{ font-family:'Poppins',sans-serif; font-weight:800; background:linear-gradient(90deg,#a78bfa,#60a5fa); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1.32; }
+          /* Minor headings — solid teal, uppercase, tighter tracking */
+          h3,h4{ font-family:'Poppins',sans-serif; color:#5eead4; font-weight:700; text-transform:uppercase; letter-spacing:.6px; line-height:1.35; }
+
+          strong,b{ color:#fbbf24; }              /* default bold — warm gold */
+          em,i{ color:#c4b5fd; }                  /* default italic — soft lavender */
+          a{ color:#7fadff; }
+          img{ max-width:100%; height:auto; border-radius:8px; }
+          table{ border-collapse:collapse; width:100%; margin:14px 0; overflow:hidden; border-radius:10px; }
+          td,th{ border:1px solid #262842; padding:8px 11px; text-align:left; }
+          th{ background:rgba(139,92,246,.16); color:#c9bfff; font-weight:700; }
+          hr{ border:none; height:2px; margin:22px 0; background:linear-gradient(90deg,transparent,#8b5cf6,#4f7df3,transparent); border-radius:2px; opacity:.65; }
+          blockquote{ margin:14px 0; padding:10px 16px; border-left:3px solid #8b7bff; background:rgba(139,123,255,.08); border-radius:0 8px 8px 0; color:#cfd0e6; }
+          ul,ol{ padding-left:22px; }
+          li{ margin:4px 0; }
+          li::marker{ color:#5ec8ff; }
+
+          /* --- Exam-question layout: content-aware colour coding, added on
+             top of mammoth's plain output by styleDocxContent() below --- */
+          .doc-q{ color:#5ec8ff; font-weight:700; }                 /* "Q1. ..." question line */
+          .doc-cite, .doc-cite em, .doc-cite i{ color:#f0a1cf; font-style:italic; font-size:.92em; opacity:.95; }  /* "[SSC CGL 2022 ...]" source tag */
+          .doc-correct, .doc-correct strong, .doc-correct b{ color:#4ade80; }
+          .doc-correct{ display:inline-block; font-weight:700; background:rgba(74,222,128,.12); border:1px solid rgba(74,222,128,.3); padding:6px 14px; border-radius:999px; margin:6px 0; }
+          .doc-explain-label{ display:block; width:fit-content; color:#fbbf24; font-weight:800; text-transform:uppercase; letter-spacing:1.6px; font-size:.85em; padding-bottom:3px; margin:10px 0 2px; border-bottom:2px solid rgba(251,191,36,.35); }
+          .doc-opt-label{ color:#5ec8ff; font-weight:800; }         /* leading "A" / "B" / "C" / "D" label */
+        </style></head>
+        <body><div class="docx-wrap">${styledHtml}</div>${returnScript}</body></html>`);
+      document.close();
+    }catch(err){
+      console.error(err);
+      alert(t.downloadError);
+    }
+    return;
+  }
+
+  if(file.type === 'video'){
+    // Videos are streamed directly from the Drive media URL (the browser
+    // sends Range requests against it) instead of being fetched as a full
+    // blob first — downloading a whole video before playback would be slow
+    // and wasteful, especially on mobile data.
+    //
+    // Custom controls (no native `controls` attribute) so the browser's
+    // built-in "Download" menu item never appears. `controlsList` /
+    // `disablePictureInPicture` are kept as a best-effort belt-and-braces
+    // measure too. The quality button only appears when real sibling
+    // files for other resolutions exist (see findQualityVariants above) —
+    // see that comment for the file-naming convention that activates it.
+    const qualityVariants = findQualityVariants(file);
+    const currentQ = detectQualityToken(file.name);
+    if(currentQ) qualityVariants[currentQ] = file.id;
+    const qualityKeys = Object.keys(qualityVariants).sort((a,b)=> parseInt(b) - parseInt(a));
+    const qualityUrlMap = {};
+    qualityKeys.forEach(q=>{ qualityUrlMap[q] = `https://www.googleapis.com/drive/v3/files/${qualityVariants[q]}?alt=media&key=${API_KEY}&quotaUser=${QUOTA_USER}`; });
+    const initialQ = currentQ && qualityUrlMap[currentQ] ? currentQ : (qualityKeys[0] || null);
+    document.open();
+    document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${escapeHtml(file.name)}</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;}
+  #stage{position:relative;width:100%;height:100vh;background:#000;overflow:hidden;}
+  video{width:100%;height:100%;background:#000;display:block;object-fit:contain;}
+  .tapzone{position:absolute;top:0;bottom:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  #tapLeft{left:0;width:30%;}
+  #tapCenter{left:30%;width:40%;}
+  #tapRight{right:0;width:30%;}
+  #center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;
+    border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:opacity .2s;pointer-events:none;}
+  #center.show{opacity:1;}
+  #center svg{width:26px;height:26px;fill:#fff;}
+  .seek-ind{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;
+    align-items:center;gap:3px;color:#fff;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;
+    opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.6);}
+  .seek-ind.left{left:15%;}
+  .seek-ind.right{right:15%;}
+  .seek-ind.show{opacity:1;}
+  .seek-ind svg{width:32px;height:32px;fill:#fff;}
+  #speedBadge{position:absolute;top:14%;left:50%;transform:translate(-50%,0);background:rgba(0,0,0,.65);
+    color:#fff;font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;padding:8px 16px;
+    border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;
+    align-items:center;gap:6px;}
+  #speedBadge.show{opacity:1;}
+  #speedBadge svg{width:16px;height:16px;fill:#fff;}
+  #topbar{position:absolute;top:0;left:0;right:0;padding:14px 16px 34px;
+    background:linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,0));
+    font-family:'Poppins',sans-serif;color:#fff;font-size:13px;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s;}
+  #topbar.hide{opacity:0;pointer-events:none;}
+  #bar{position:absolute;left:0;right:0;bottom:0;padding:6px 12px 16px;
+    background:linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,0));
+    display:flex;flex-direction:column;gap:6px;transition:opacity .25s;font-family:'Poppins',sans-serif;}
+  #bar.hide{opacity:0;pointer-events:none;}
+  #seekRow{display:flex;align-items:center;gap:9px;}
+  #time{color:#fff;font-size:11px;min-width:76px;text-align:center;font-variant-numeric:tabular-nums;}
+  #seek{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+    background:rgba(255,255,255,.3);outline:none;margin:0;}
+  #seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#8b7bff;}
+  #seek::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:#8b7bff;}
+  #btnRow{display:flex;align-items:center;gap:10px;}
+  #btnRow button{background:none;border:none;padding:6px;margin:0;cursor:pointer;color:#fff;
+    display:flex;align-items:center;justify-content:center;}
+  #btnRow svg{width:21px;height:21px;fill:#fff;}
+  .spacer{flex:1;}
+  #qualityBtn{font-size:11.5px;font-weight:700;font-family:'Poppins',sans-serif;color:#fff;
+    border:1px solid rgba(255,255,255,.4)!important;border-radius:8px;padding:5px 9px!important;}
+  #qMenu{position:absolute;right:12px;bottom:60px;background:#181828;border:1px solid rgba(255,255,255,.14);
+    border-radius:12px;overflow:hidden;display:none;min-width:112px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:5;}
+  #qMenu.open{display:block;}
+  #qMenu button{display:block;width:100%;text-align:left;background:none;border:none;color:#e7e7f4;
+    padding:11px 15px;font-size:13px;font-family:'Poppins',sans-serif;cursor:pointer;}
+  #qMenu button.active{color:#a996ff;font-weight:700;}
+  #qMenu button:active{background:rgba(255,255,255,.08);}
+  #speedBtn{font-size:11.5px;font-weight:700;font-family:'Poppins',sans-serif;color:#fff;
+    border:1px solid rgba(255,255,255,.4)!important;border-radius:8px;padding:5px 9px!important;}
+  #speedMenu{position:absolute;right:12px;bottom:60px;background:#181828;border:1px solid rgba(255,255,255,.14);
+    border-radius:12px;overflow:hidden;display:none;min-width:112px;max-height:236px;overflow-y:auto;
+    box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:5;}
+  #speedMenu.open{display:block;}
+  #speedMenu button{display:block;width:100%;text-align:left;background:none;border:none;color:#e7e7f4;
+    padding:11px 15px;font-size:13px;font-family:'Poppins',sans-serif;cursor:pointer;}
+  #speedMenu button.active{color:#a996ff;font-weight:700;}
+  #speedMenu button:active{background:rgba(255,255,255,.08);}
+  /* Left-edge swipe-to-adjust volume indicator */
+  #volIndicator{position:absolute;top:50%;left:8%;transform:translateY(-50%);width:34px;
+    display:flex;flex-direction:column-reverse;align-items:center;gap:8px;opacity:0;
+    transition:opacity .15s;pointer-events:none;}
+  #volIndicator.show{opacity:1;}
+  #volTrack{width:5px;height:120px;border-radius:3px;background:rgba(255,255,255,.25);
+    display:flex;flex-direction:column-reverse;overflow:hidden;}
+  #volFill{width:100%;height:0%;background:#fff;border-radius:3px;transition:background .15s;}
+  #volIndicator.boost #volFill{background:#ff8a5c;box-shadow:0 0 8px rgba(255,138,92,.6);}
+  #volIndicator.boost #volPct{color:#ff8a5c;}
+  #volIndicator.boost svg{fill:#ff8a5c;}
+  #volIndicator svg{width:20px;height:20px;fill:#fff;flex-shrink:0;}
+  #volPct{color:#fff;font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;
+    text-shadow:0 1px 4px rgba(0,0,0,.6);}
+  /* Silence fast-forward toggle */
+  #silenceBtn{font-size:11.5px;font-weight:700;font-family:'Poppins',sans-serif;color:#fff;
+    border:1px solid rgba(255,255,255,.4)!important;border-radius:8px;padding:5px 9px!important;
+    display:flex;align-items:center;gap:5px;}
+  #silenceBtn.active{background:rgba(139,123,255,.85);border-color:transparent!important;}
+  #silenceBtn svg{width:14px;height:14px;fill:#fff;}
+</style></head>
+<body>
+<div id="stage">
+  <video id="vid" src="${qualityUrlMap[initialQ] || url}" crossorigin="anonymous" playsinline autoplay controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture disableRemotePlayback></video>
+  <div id="topbar">${escapeHtml(file.name)}</div>
+  <div id="tapLeft" class="tapzone"></div>
+  <div id="tapCenter" class="tapzone"></div>
+  <div id="tapRight" class="tapzone"></div>
+  <div id="center"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+  <div id="seekIndL" class="seek-ind left"><svg viewBox="0 0 24 24"><path d="M11.5 12L18 5.5v13zM4.5 12L11 5.5v13z"/></svg><span>10</span></div>
+  <div id="seekIndR" class="seek-ind right"><svg viewBox="0 0 24 24"><path d="M12.5 12L6 5.5v13zM19.5 12L13 5.5v13z"/></svg><span>10</span></div>
+  <div id="speedBadge"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6z"/></svg><span>2x speed</span></div>
+  <div id="volIndicator">
+    <span id="volPct">100%</span>
+    <div id="volTrack"><div id="volFill"></div></div>
+    <svg id="volIcon" viewBox="0 0 24 24"><path d="M5 9v6h4l5 5V4L9 9H5z"/></svg>
+  </div>
+  <div id="qMenu"></div>
+  <div id="speedMenu">
+    <button data-r="1" class="active">Normal</button>
+    <button data-r="1.25">1.25x</button>
+    <button data-r="1.5">1.5x</button>
+    <button data-r="1.75">1.75x</button>
+    <button data-r="2">2x</button>
+    <button data-r="2.25">2.25x</button>
+    <button data-r="2.5">2.5x</button>
+    <button data-r="2.75">2.75x</button>
+    <button data-r="3">3x</button>
+  </div>
+  <div id="bar">
+    <div id="seekRow">
+      <span id="time">0:00 / 0:00</span>
+      <input id="seek" type="range" min="0" max="100" value="0" step="0.1">
+    </div>
+    <div id="btnRow">
+      <button id="playBtn"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button id="muteBtn"><svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 5V4L9 9H5z"/></svg></button>
+      <div class="spacer"></div>
+      <button id="silenceBtn" title="Fast-forward during silence"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6z"/></svg><span>Silence</span></button>
+      <button id="qualityBtn" style="display:none">Auto</button>
+      <button id="speedBtn">Normal</button>
+      <button id="fsBtn"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var v = document.getElementById('vid');
+  var stage = document.getElementById('stage');
+  var bar = document.getElementById('bar');
+  var topbar = document.getElementById('topbar');
+  var playBtn = document.getElementById('playBtn');
+  var muteBtn = document.getElementById('muteBtn');
+  var seek = document.getElementById('seek');
+  var timeEl = document.getElementById('time');
+  var center = document.getElementById('center');
+  var qualityBtn = document.getElementById('qualityBtn');
+  var qMenu = document.getElementById('qMenu');
+  var speedBtn = document.getElementById('speedBtn');
+  var speedMenu = document.getElementById('speedMenu');
+  var fsBtn = document.getElementById('fsBtn');
+  var silenceBtn = document.getElementById('silenceBtn');
+  var volIndicator = document.getElementById('volIndicator');
+  var volFill = document.getElementById('volFill');
+  var volPct = document.getElementById('volPct');
+  var volIcon = document.getElementById('volIcon');
+  var srcUrl = "${url}";
+  // Real per-resolution files only — see findQualityVariants() in the main
+  // app for how these are detected from sibling filenames. Empty/one entry
+  // means this video genuinely only exists at one quality, so the button
+  // stays hidden instead of offering a fake choice.
+  var qualities = ${JSON.stringify(qualityUrlMap)};
+  var currentQuality = ${JSON.stringify(initialQ)};
+
+  function fmt(s){
+    if(!isFinite(s)) return "0:00";
+    var m = Math.floor(s/60), sec = Math.floor(s%60);
+    return m + ":" + (sec<10?"0":"") + sec;
+  }
+  function updateTime(){
+    timeEl.textContent = fmt(v.currentTime) + " / " + fmt(v.duration);
+    if(v.duration) seek.value = (v.currentTime / v.duration) * 100;
+  }
+  v.addEventListener('timeupdate', updateTime);
+  v.addEventListener('loadedmetadata', updateTime);
+  seek.addEventListener('input', function(){
+    if(v.duration) v.currentTime = (seek.value/100) * v.duration;
+  });
+
+  function setPlayIcon(playing){
+    playBtn.innerHTML = playing
+      ? '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  }
+  function togglePlay(){ if(v.paused){ v.play(); } else { v.pause(); } }
+  playBtn.addEventListener('click', togglePlay);
+  v.addEventListener('play', function(){ setPlayIcon(true); });
+  v.addEventListener('pause', function(){ setPlayIcon(false); });
+
+  var tapLeft = document.getElementById('tapLeft');
+  var tapCenter = document.getElementById('tapCenter');
+  var tapRight = document.getElementById('tapRight');
+  var seekIndL = document.getElementById('seekIndL');
+  var seekIndR = document.getElementById('seekIndR');
+  var speedBadge = document.getElementById('speedBadge');
+  var normalRate = 1; // the speed picked from the speed menu ("normal" for hold-to-2x purposes)
+
+  function flashEl(el, ms){
+    el.classList.add('show');
+    clearTimeout(el._hideT);
+    el._hideT = setTimeout(function(){ el.classList.remove('show'); }, ms || 500);
+  }
+
+  // Centre zone: tap toggles play/pause (this is the ONLY zone that does).
+  var tapTimer = null;
+  tapCenter.addEventListener('click', function(){
+    togglePlay();
+    center.classList.add('show');
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function(){ center.classList.remove('show'); }, 450);
+  });
+
+  // Left zone: double tap = rewind 10s (single tap does nothing).
+  // Vertical drag = volume, swipe up to raise / down to lower — mirrors
+  // the right-zone hold-for-2x gesture so both edges feel consistent.
+  var leftTapCount = 0, leftTapTimer = null;
+  function handleLeftTap(){
+    leftTapCount++;
+    if(leftTapCount === 1){
+      clearTimeout(leftTapTimer);
+      leftTapTimer = setTimeout(function(){ leftTapCount = 0; }, 300);
+    } else if(leftTapCount === 2){
+      clearTimeout(leftTapTimer);
+      leftTapCount = 0;
+      if(v.duration) v.currentTime = Math.max(0, v.currentTime - 10);
+      flashEl(seekIndL);
+    }
+  }
+
+  // MX-Player-style volume: 0-100% is the plain, zero-overhead native
+  // v.volume path; dragging further up past 100% boosts loudness up to
+  // 200% using the shared gain node (see ensureAudioGraph() below) — the
+  // bar visually caps at full height once boosted, but the number and an
+  // accent colour keep climbing so it's still obvious how much boost is
+  // active, same as MX Player's own indicator.
+  var MAX_BOOST = 2;             // 200% ceiling
+  // Fixed PIXEL distances, not a fraction of screen height — a ratio of
+  // stage height meant a single swipe needed to cover most of the actual
+  // screen to reach 0% or 100%, which felt far too insensitive on tall
+  // phone screens. A fixed distance instead means one ordinary swipe (well
+  // short of edge-to-edge) always covers the full range, on any device.
+  var NORMAL_SPAN_PX = 260;  // one comfortable swipe = the complete 0%..100%
+  var BOOST_SPAN_PX  = 340;  // boosting past 100% deliberately needs a bit more drag
+
+  function volToPx(vol){
+    return vol <= 1 ? vol * NORMAL_SPAN_PX : NORMAL_SPAN_PX + (vol - 1) * BOOST_SPAN_PX;
+  }
+  function pxToVol(px){
+    if(px <= NORMAL_SPAN_PX) return Math.max(0, px / NORMAL_SPAN_PX);
+    return Math.min(MAX_BOOST, 1 + (px - NORMAL_SPAN_PX) / BOOST_SPAN_PX);
+  }
+  function getEffectiveVolume(){
+    return gainNode ? gainNode.gain.value : (v.muted ? 0 : v.volume);
+  }
+  function setEffectiveVolume(val){
+    val = Math.min(MAX_BOOST, Math.max(0, val));
+    if(val <= 1 && !gainNode){
+      // Plain native path — no Web Audio needed at all below 100%.
+      v.volume = val;
+      v.muted = (val === 0);
+      return val;
+    }
+    // Past 100% (or once the graph already exists, to keep one single
+    // consistent control path rather than switching back and forth).
+    if(!ensureAudioGraph()){
+      val = Math.min(1, val); // boosting genuinely isn't supported here — cap at 100%
+      v.volume = val;
+      v.muted = (val === 0);
+      return val;
+    }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    v.volume = 1;
+    v.muted = false;
+    gainNode.gain.value = val;
+    return val;
+  }
+
+  function volIconFor(vol, isMuted){
+    if(isMuted || vol === 0) return '<path d="M16.5 12L20 8.5 18.6 7 15 10.5 11.5 7 10 8.5 13.5 12 10 15.5 11.5 17 15 13.5 18.6 17 20 15.5z"/>';
+    if(vol < 0.5) return '<path d="M5 9v6h4l5 5V4L9 9H5z"/>';
+    return '<path d="M5 9v6h4l5 5V4L9 9H5zm11.5 3A4.5 4.5 0 0 0 14 8.79v6.42A4.5 4.5 0 0 0 16.5 12z"/>';
+  }
+  function renderVolIndicator(vol, isMuted){
+    var pct = Math.round(vol*100);
+    volFill.style.height = Math.min(100, pct) + '%'; // bar tops out at 100% height visually
+    volIndicator.classList.toggle('boost', vol > 1 && !isMuted); // boost shown via colour instead
+    volPct.textContent = isMuted ? 'Mute' : pct + '%';
+    volIcon.innerHTML = volIconFor(vol, isMuted);
+  }
+  var volHideT = null;
+  function showVolIndicator(){
+    volIndicator.classList.add('show');
+    clearTimeout(volHideT);
+    volHideT = setTimeout(function(){ volIndicator.classList.remove('show'); }, 700);
+  }
+
+  var leftPressed = false, leftStartY = 0, leftStartPx = 0, isVolumeDragging = false;
+  tapLeft.addEventListener('pointerdown', function(e){
+    leftPressed = true;
+    isVolumeDragging = false;
+    leftStartY = e.clientY;
+    leftStartPx = volToPx(getEffectiveVolume());
+    try{ tapLeft.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  tapLeft.addEventListener('pointermove', function(e){
+    if(!leftPressed) return;
+    var dy = leftStartY - e.clientY; // positive = finger moved up
+    if(!isVolumeDragging && Math.abs(dy) < 12) return; // ignore tiny jitter, let it stay a tap
+    isVolumeDragging = true;
+    var newVol = pxToVol(leftStartPx + dy);
+    var applied = setEffectiveVolume(newVol);
+    muted = (applied === 0);
+    renderVolIndicator(applied, muted);
+    showVolIndicator();
+  });
+  function endLeftPress(){
+    if(!leftPressed) return;
+    leftPressed = false;
+    if(!isVolumeDragging) handleLeftTap();
+    isVolumeDragging = false;
+  }
+  tapLeft.addEventListener('pointerup', endLeftPress);
+  tapLeft.addEventListener('pointercancel', endLeftPress);
+  tapLeft.addEventListener('pointerleave', function(){ if(leftPressed) endLeftPress(); });
+
+  // Right zone: tap = forward 10s. Press-and-hold = 2x playback (YouTube style).
+  // Hold + drag down = lock 2x speed (stays after releasing finger).
+  // Hold again (while locked) = unlock back to normal speed.
+  var holdTimer = null, isHolding = false, rightPressed = false;
+  var speedLocked = false, draggedToLock = false, rightStartY = 0;
+  var ICON_FASTFWD = '<path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6z"/>';
+  var ICON_LOCK = '<path d="M12 17a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2zm6-9h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM8.9 6a3.1 3.1 0 0 1 6.2 0v2H8.9V6z"/>';
+  function setBadgeState(state){
+    if(state === 'hold'){
+      speedBadge.innerHTML = '<svg viewBox="0 0 24 24">'+ICON_FASTFWD+'</svg><span>2x speed</span>';
+    } else if(state === 'lockHint'){
+      speedBadge.innerHTML = '<svg viewBox="0 0 24 24">'+ICON_FASTFWD+'</svg><span>Release to lock 2x</span>';
+    } else if(state === 'locked'){
+      speedBadge.innerHTML = '<svg viewBox="0 0 24 24">'+ICON_LOCK+'</svg><span>2x locked · hold to undo</span>';
+    }
+  }
+  tapRight.addEventListener('pointerdown', function(e){
+    rightPressed = true;
+    isHolding = false;
+    draggedToLock = false;
+    rightStartY = e.clientY;
+    try{ tapRight.setPointerCapture(e.pointerId); }catch(err){}
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function(){
+      isHolding = true;
+      if(!speedLocked){
+        v.playbackRate = 2;
+        setBadgeState('hold');
+        speedBadge.classList.add('show');
+      }
+    }, 500);
+  });
+  tapRight.addEventListener('pointermove', function(e){
+    if(!rightPressed || !isHolding || speedLocked) return;
+    var dy = e.clientY - rightStartY;
+    if(dy > 40 && !draggedToLock){
+      draggedToLock = true;
+      setBadgeState('lockHint');
+    } else if(dy <= 40 && draggedToLock){
+      draggedToLock = false;
+      setBadgeState('hold');
+    }
+  });
+  var rightTapCount = 0, rightTapTimer = null;
+  function endRightPress(){
+    if(!rightPressed) return;
+    rightPressed = false;
+    clearTimeout(holdTimer);
+    if(isHolding){
+      if(speedLocked){
+        // A fresh hold-and-release while locked toggles it back off.
+        v.playbackRate = normalRate;
+        speedLocked = false;
+        speedBadge.classList.remove('show');
+      } else if(draggedToLock){
+        speedLocked = true;
+        setBadgeState('locked');
+        // Badge stays visible — speed remains 2x even after releasing.
+      } else {
+        v.playbackRate = normalRate;
+        speedBadge.classList.remove('show');
+      }
+      isHolding = false;
+      draggedToLock = false;
+    } else {
+      // Double tap = forward 10s (single tap does nothing). Works even while locked.
+      rightTapCount++;
+      if(rightTapCount === 1){
+        clearTimeout(rightTapTimer);
+        rightTapTimer = setTimeout(function(){ rightTapCount = 0; }, 300);
+      } else if(rightTapCount === 2){
+        clearTimeout(rightTapTimer);
+        rightTapCount = 0;
+        if(v.duration) v.currentTime = Math.min(v.duration, v.currentTime + 10);
+        flashEl(seekIndR);
+      }
+    }
+  }
+  tapRight.addEventListener('pointerup', endRightPress);
+  tapRight.addEventListener('pointercancel', endRightPress);
+  tapRight.addEventListener('pointerleave', function(){ if(rightPressed) endRightPress(); });
+
+  var hideTimer = null;
+  function showBar(){
+    bar.classList.remove('hide'); topbar.classList.remove('hide');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function(){
+      if(!v.paused){ bar.classList.add('hide'); topbar.classList.add('hide'); }
+    }, 2800);
+  }
+  stage.addEventListener('click', showBar);
+  v.addEventListener('play', showBar);
+  showBar();
+
+  var muted = false;
+  var lastVolumeBeforeMute = 1;
+  muteBtn.addEventListener('click', function(){
+    var current = getEffectiveVolume();
+    var applied;
+    if(current > 0){
+      lastVolumeBeforeMute = current;
+      applied = setEffectiveVolume(0);
+    } else {
+      applied = setEffectiveVolume(lastVolumeBeforeMute > 0 ? lastVolumeBeforeMute : 1);
+    }
+    muted = (applied === 0);
+    renderVolIndicator(applied, muted);
+    muteBtn.innerHTML = muted
+      ? '<svg viewBox="0 0 24 24"><path d="M16.5 12L20 8.5 18.6 7 15 10.5 11.5 7 10 8.5 13.5 12 10 15.5 11.5 17 15 13.5 18.6 17 20 15.5z"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 5V4L9 9H5z"/></svg>';
+  });
+
+  qualityBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    speedMenu.classList.remove('open');
+    qMenu.classList.toggle('open');
+  });
+  document.body.addEventListener('click', function(){
+    qMenu.classList.remove('open');
+    speedMenu.classList.remove('open');
+  });
+  qMenu.addEventListener('click', function(e){ e.stopPropagation(); });
+
+  speedBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    qMenu.classList.remove('open');
+    speedMenu.classList.toggle('open');
+  });
+  speedMenu.addEventListener('click', function(e){ e.stopPropagation(); });
+
+  Array.prototype.forEach.call(speedMenu.querySelectorAll('button'), function(btn){
+    btn.addEventListener('click', function(){
+      var r = parseFloat(btn.getAttribute('data-r'));
+      normalRate = r;
+      if(!isHolding){ v.playbackRate = r; }
+      speedBtn.textContent = (r === 1) ? 'Normal' : (r + 'x');
+      Array.prototype.forEach.call(speedMenu.querySelectorAll('button'), function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      speedMenu.classList.remove('open');
+    });
+  });
+
+  var qKeys = Object.keys(qualities);
+  if(qKeys.length > 1){
+    qualityBtn.style.display = '';
+    qualityBtn.textContent = currentQuality ? currentQuality + 'p' : 'Auto';
+    qKeys.forEach(function(q){
+      var btn = document.createElement('button');
+      btn.textContent = q + 'p';
+      if(q === currentQuality) btn.classList.add('active');
+      btn.addEventListener('click', function(){
+        var newSrc = qualities[q];
+        var wasPlaying = !v.paused;
+        var t = v.currentTime;
+        if(v.src !== newSrc){
+          v.src = newSrc;
+          v.currentTime = t;
+          if(wasPlaying) v.play();
+        }
+        currentQuality = q;
+        qualityBtn.textContent = q + 'p';
+        Array.prototype.forEach.call(qMenu.querySelectorAll('button'), function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        qMenu.classList.remove('open');
+      });
+      qMenu.appendChild(btn);
+    });
+  } else {
+    qualityBtn.style.display = 'none';
+  }
+
+  fsBtn.addEventListener('click', function(){
+    if(!document.fullscreenElement){
+      (stage.requestFullscreen || stage.webkitRequestFullscreen || function(){}).call(stage);
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+    }
+  });
+
+  v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  // ---------- Fast-forward during silence ----------
+  // Same idea as NewPipe/ExoPlayer's skip-silence: while ON, quiet stretches
+  // play back sped-up and it drops back to normal the instant sound
+  // resumes. Real audio-level analysis (Web Audio API), not a blind skip,
+  // so it adapts to wherever the quiet parts actually are.
+  var silenceOn = false;
+  var audioCtx = null, gainNode = null, analyser = null, sourceNode = null, silenceRAF = null;
+  var silenceData = null, silenceSince = null, soundSince = null, inSilence = false;
+  var rmsHistory = [], RMS_SMOOTH_FRAMES = 6;      // short rolling average, damps single-frame spikes
+  // Adaptive, not a fixed number: a fixed absolute RMS threshold works only
+  // for one particular mastering/recording loudness — a quietly-recorded
+  // video's actual dialogue can sit BELOW a threshold tuned for louder
+  // videos, which is exactly what was speeding up real speech. Instead we
+  // track this video's own recent "normal" loudness and only call it
+  // silence when the level drops well below that video's own baseline.
+  var ambientLevel = 0.05;              // running estimate of this video's normal (non-silent) loudness
+  var AMBIENT_SMOOTH = 0.985;           // how slowly the baseline adapts (slow = stable)
+  var SILENCE_ENTER_RATIO = 0.14;       // must drop below 14% of the video's own normal level...
+  var SILENCE_EXIT_RATIO  = 0.26;       // ...but only needs to climb back above 26% to stop —
+                                         // that gap is hysteresis, so a level hovering near one
+                                         // fixed line doesn't flicker in and out rapidly
+  var SILENCE_ABS_FLOOR = 0.006;        // true near-zero level, always treated as silence regardless of ratio
+  var SILENCE_ENTER_HOLD_MS = 450;      // must stay quiet this long before speeding up — comfortably
+                                         // longer than a normal breath/pause between sentences
+  var SILENCE_EXIT_HOLD_MS  = 120;      // brief confirm-hold before dropping back too
+  var SILENCE_RATE = 3;                 // playback rate used during a quiet stretch
+
+  // Shared by both the silence-skip feature and the volume-boost feature
+  // below — only ONE Web Audio graph can ever exist per <video> element
+  // (createMediaElementSource throws if called a second time), so both
+  // features lazily build this same graph on whichever one is used first:
+  // source -> gain (volume boost happens here) -> analyser (silence
+  // detection reads here) -> speakers.
+  function ensureAudioGraph(){
+    if(audioCtx) return true;
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      sourceNode = audioCtx.createMediaElementSource(v);
+      gainNode = audioCtx.createGain();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      silenceData = new Uint8Array(analyser.fftSize);
+      sourceNode.connect(gainNode);
+      gainNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      return true;
+    }catch(err){
+      console.error('audio graph init failed', err);
+      audioCtx = null; gainNode = null; analyser = null;
+      return false;
+    }
+  }
+
+  function activeNormalRate(){
+    // What speed to snap back to once a silent stretch ends — this must
+    // check speedLocked FIRST. The old version only checked isHolding,
+    // which is already false again by the time a hold has turned into a
+    // "locked" 2x (isHolding gets reset to false the moment it locks), so
+    // coming out of a silent patch while 2x was locked used to silently
+    // fall back to 1x instead of staying at the locked speed.
+    if(speedLocked) return 2;
+    if(isHolding) return 2;
+    return normalRate;
+  }
+
+  function applyPreservesPitch(el, on){
+    // Keeps voices/music at their normal pitch during the 3x silence-skip
+    // (and during 2x hold/lock) instead of the classic "chipmunk" sound —
+    // this is on by default in most modern browsers but setting it
+    // explicitly avoids relying on that default, same as NewPipe does.
+    try{ el.preservesPitch = on; }catch(e){}
+    try{ el.webkitPreservesPitch = on; }catch(e){}
+    try{ el.mozPreservesPitch = on; }catch(e){}
+  }
+  applyPreservesPitch(v, true);
+
+  function monitorSilence(){
+    if(!silenceOn || !analyser){ silenceRAF = null; return; }
+    analyser.getByteTimeDomainData(silenceData);
+    var sumSq = 0;
+    for(var i=0;i<silenceData.length;i++){
+      var val = (silenceData[i]-128)/128;
+      sumSq += val*val;
+    }
+    var rms = Math.sqrt(sumSq/silenceData.length);
+
+    // Rolling average over the last few frames instead of trusting one
+    // single reading — a lone quiet or loud video frame (a soft consonant,
+    // a click) no longer flips the state on its own.
+    rmsHistory.push(rms);
+    if(rmsHistory.length > RMS_SMOOTH_FRAMES) rmsHistory.shift();
+    var avgRms = rmsHistory.reduce(function(a,b){ return a+b; }, 0) / rmsHistory.length;
+
+    // Keep learning what "normal" sounds like for THIS video, but only
+    // while it's actually talking/playing (not while already in a silent
+    // stretch) — otherwise a long silence would slowly drag the baseline
+    // down to near zero and the adaptive threshold would stop meaning
+    // anything.
+    if(!inSilence){
+      ambientLevel = ambientLevel * AMBIENT_SMOOTH + avgRms * (1 - AMBIENT_SMOOTH);
+    }
+
+    var enterLevel = Math.max(SILENCE_ABS_FLOOR, ambientLevel * SILENCE_ENTER_RATIO);
+    var exitLevel  = Math.max(SILENCE_ABS_FLOOR * 1.5, ambientLevel * SILENCE_EXIT_RATIO);
+
+    var now = performance.now();
+    if(avgRms < enterLevel){
+      soundSince = null;
+      if(silenceSince === null) silenceSince = now;
+      if(!inSilence && (now - silenceSince) > SILENCE_ENTER_HOLD_MS){
+        inSilence = true;
+        v.playbackRate = SILENCE_RATE;
+      }
+    } else if(avgRms > exitLevel){
+      silenceSince = null;
+      if(inSilence){
+        if(soundSince === null) soundSince = now;
+        if((now - soundSince) > SILENCE_EXIT_HOLD_MS){
+          inSilence = false;
+          soundSince = null;
+          v.playbackRate = activeNormalRate();
+        }
+      }
+    }
+    // Between enterLevel and exitLevel (the hysteresis gap) neither timer
+    // resets — the current state just holds steady until the level
+    // clearly commits to one side or the other.
+    silenceRAF = requestAnimationFrame(monitorSilence);
+  }
+
+  silenceBtn.addEventListener('click', function(){
+    silenceOn = !silenceOn;
+    silenceBtn.classList.toggle('active', silenceOn);
+    if(silenceOn){
+      if(!ensureAudioGraph()){
+        silenceOn = false;
+        silenceBtn.classList.remove('active');
+        alert('Silence skip is not supported on this device or browser.');
+        return;
+      }
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      rmsHistory = []; silenceSince = null; soundSince = null; ambientLevel = 0.05;
+      if(!silenceRAF) silenceRAF = requestAnimationFrame(monitorSilence);
+    } else {
+      if(inSilence){
+        inSilence = false;
+        v.playbackRate = activeNormalRate();
+      }
+      silenceSince = null; soundSince = null;
+    }
+  });
+})();
+<\/script>
+${returnScript}
+</body></html>`);
+    document.close();
+    return;
+  }
+
+  try{
+    if(file.type === 'html'){
+      // Fetch (background request) — Google treats this as normal app
+      // traffic. Then render the fetched HTML by rewriting the CURRENT
+      // document in place (no navigation to the API URL, no blob: URL
+      // navigation) — this is what works reliably both in mobile
+      // browsers and inside WebView-based APK shells.
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('fetch failed: ' + res.status);
+      const html = await res.text();
+      // Insert the back-navigation helper just before </body> so pressing
+      // back while viewing this test returns to the right place in the
+      // library instead of exiting the app. If the file has no </body>
+      // tag, just append it to the end.
+      const injected = /<\/body>/i.test(html)
+        ? html.replace(/<\/body>/i, returnScript + '</body>')
+        : html + returnScript;
+      document.open();
+      document.write(injected);
+      document.close();
+    } else if(file.type === 'pdf'){
+      // Rendered as canvases via PDF.js instead of <embed type="application/pdf">.
+      // WebView-based APK shells (webintoapp/Appilix and similar) have no
+      // built-in PDF plugin, so an <embed>/<object> of that MIME type gets
+      // silently handed off to Android as a download instead of being shown
+      // in-page — that's the "content://...  [Open]" screen. Drawing every
+      // page onto a <canvas> ourselves never touches that native PDF-viewer
+      // handoff at all, so the file just opens directly.
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('fetch failed: ' + res.status);
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      document.open();
+      document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>${escapeHtml(file.name)}</title>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>
+        <style>
+          html,body{ margin:0; background:#0b0c17; }
+          #pdf-wrap{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:12px 8px 50px; }
+          #pdf-wrap canvas{ max-width:100%; height:auto; display:block; box-shadow:0 6px 22px rgba(0,0,0,.5); border-radius:3px; }
+          #pdf-status{ color:#9c9dbd; text-align:center; padding:44px 20px; font-family:'Poppins',sans-serif; font-size:14px; }
+        </style></head>
+        <body>
+          <div id="pdf-status">Loading…</div>
+          <div id="pdf-wrap"></div>
+          <script>
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            (async function(){
+              const statusEl = document.getElementById('pdf-status');
+              const wrap = document.getElementById('pdf-wrap');
+              try{
+                const pdf = await pdfjsLib.getDocument("${objUrl}").promise;
+                statusEl.remove();
+                const scale = Math.min(2.2, (window.devicePixelRatio || 1) * 1.4);
+                for(let i = 1; i <= pdf.numPages; i++){
+                  const page = await pdf.getPage(i);
+                  const viewport = page.getViewport({ scale });
+                  const canvas = document.createElement('canvas');
+                  canvas.width = viewport.width;
+                  canvas.height = viewport.height;
+                  canvas.style.width = Math.min(viewport.width / scale, window.innerWidth - 16) + 'px';
+                  wrap.appendChild(canvas);
+                  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                }
+              }catch(err){
+                console.error(err);
+                statusEl.textContent = 'Could not display this PDF.';
+              }
+            })();
+          <\/script>
+          ${returnScript}
+        </body></html>`);
+      document.close();
+    } else {
+      // Images: fetch as a blob and embed it inline on a fresh page (no
+      // top-level navigation to the API URL or to the blob itself).
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('fetch failed: ' + res.status);
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      document.open();
+      document.write(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#0b0e1c;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${objUrl}" style="max-width:100%;height:auto;"></body>${returnScript}</html>`);
+      document.close();
+    }
+  }catch(err){
+    console.error(err);
+    alert('Could not open this file. Please check your internet connection and try again.');
+  }
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// Mammoth turns a .docx into plain semantic HTML (headings, <strong>,
+// <em>, lists, tables) but drops any per-run colour the original Word
+// file had. For the PYQ-style compilations in this library — question,
+// source citation, options, "Correct Answer:" line, "EXPLANATION" label,
+// lettered breakdown — that flattens everything bold to one colour. This
+// walks the converted HTML and tags the recognisable pieces with classes
+// (styled in the <style> block above) so the rendered doc reads with the
+// same kind of purposeful colour-coding as the original, without needing
+// the source .docx to carry any special formatting.
+function styleDocxContent(html){
+  const container = document.createElement('div');
+  container.innerHTML = html;
+
+  const blocks = container.querySelectorAll('p, li, td, th, h1, h2, h3, h4, h5, h6');
+  blocks.forEach(el=>{
+    const text = el.textContent.trim();
+    if(!text) return;
+
+    if(/^\[.*\]$/.test(text)){                       // "[SSC CGL 2022 Tier-1, ...]"
+      el.classList.add('doc-cite');
+      return;
+    }
+    if(/^correct answer\s*[:.]/i.test(text)){         // "Correct Answer: Option B ..."
+      el.classList.add('doc-correct');
+      return;
+    }
+    if(/^explanation$/i.test(text)){                  // standalone "EXPLANATION" label
+      el.classList.add('doc-explain-label');
+      return;
+    }
+    if(/^Q\d+[.)]/.test(text)){                        // "Q1. ..." / "Q23) ..."
+      el.classList.add('doc-q');
+      return;
+    }
+    // A single leading option/breakdown letter — "A. 44th Amendment..." or
+    // "A United States of America" (letter + punctuation, or letter then a
+    // capitalised word) — colour just that leading label, not the whole line.
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const firstText = walker.nextNode();
+    if(firstText){
+      const t = firstText.textContent;
+      const m = t.match(/^(\s*[A-D])([.)]\s?|\s+(?=[A-Z]))/);
+      if(m){
+        el.classList.add('doc-opt');
+        const label = document.createElement('span');
+        label.className = 'doc-opt-label';
+        label.textContent = m[0];
+        const rest = document.createTextNode(t.slice(m[0].length));
+        firstText.replaceWith(label, rest);
+      }
+    }
+  });
+
+  return container.innerHTML;
+}
+
+document.getElementById('togglePass').addEventListener('click', function(){
+  const input = document.getElementById('loginPass');
+  const showing = input.type === 'text';
+  input.type = showing ? 'password' : 'text';
+  document.getElementById('eyeSlash').style.display = showing ? 'none' : 'block';
+});
+
+// "Remember me" decides whether the session token lives in localStorage
+// (survives closing/reopening the app) or sessionStorage (cleared once
+// the app/tab is closed) — both are checked on load so either works.
+function getStored(key){ return localStorage.getItem(key) || sessionStorage.getItem(key); }
+function setStored(key, value, remember){
+  if(remember){ localStorage.setItem(key, value); sessionStorage.removeItem(key); }
+  else { sessionStorage.setItem(key, value); localStorage.removeItem(key); }
+}
+function clearStored(key){ localStorage.removeItem(key); sessionStorage.removeItem(key); }
+
+const TOKEN_KEY = 'test_library_session_token';
+const USER_KEY = 'test_library_session_user';
+let sessionCheckTimer = null;
+
+function setLoginBusy(busy){
+  const btn = document.querySelector('#loginForm .login-btn');
+  btn.disabled = busy;
+  btn.style.opacity = busy ? '0.6' : '1';
+}
+
+function showApp(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const saved = localStorage.getItem('lang');
+  if(saved === 'hi' || saved === 'en') currentLang = saved;
+  applyLang();
+  initHistoryGuard();
+  loadFiles();
+  startSessionWatch();
+}
+
+function showLogin(kickedOut){
+  clearInterval(sessionCheckTimer);
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  const errorEl = document.getElementById('loginError');
+  if(kickedOut){
+    errorEl.textContent = currentLang === 'hi'
+      ? 'किसी और डिवाइस पर लॉगिन होने की वजह से यह सेशन बंद कर दिया गया।'
+      : 'You were logged out because someone logged in elsewhere with the same details.';
+    errorEl.style.display = 'block';
+  }
+}
+
+let jsonpCounter = 0;
+function sessionApi(params){
+  return new Promise((resolve, reject)=>{
+    const cbName = 'sessionApiCb_' + (jsonpCounter++) + '_' + Date.now();
+    const timeoutId = setTimeout(()=>{
+      cleanup();
+      reject(new Error('timeout'));
+    }, 10000);
+
+    const script = document.createElement('script');
+
+    function cleanup(){
+      clearTimeout(timeoutId);
+      delete window[cbName];
+      if(script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data)=>{
+      cleanup();
+      resolve(data);
+    };
+
+    const query = new URLSearchParams({ ...params, callback: cbName }).toString();
+    script.src = SESSION_API_URL + '?' + query;
+    script.onerror = ()=>{
+      cleanup();
+      reject(new Error('script load failed'));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+async function startSessionWatch(){
+  clearInterval(sessionCheckTimer);
+  sessionCheckTimer = setInterval(async ()=>{
+    const token = getStored(TOKEN_KEY);
+    const username = getStored(USER_KEY);
+    if(!token || !username) return;
+    try{
+      const data = await sessionApi({ action: 'check', token, username });
+      if(!data.valid){
+        clearStored(TOKEN_KEY);
+        clearStored(USER_KEY);
+        showLogin(true);
+      }
+    }catch(err){
+      console.error('session check failed', err);
+    }
+  }, 20000); // re-check every 20s so a takeover elsewhere gets noticed quickly
+}
+
+document.getElementById('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const remember = document.getElementById('rememberMe').checked;
+  const errorEl = document.getElementById('loginError');
+  errorEl.style.display = 'none';
+
+  if(!SESSION_API_URL || SESSION_API_URL.includes('PASTE_')){
+    errorEl.textContent = currentLang === 'hi'
+      ? 'पहले session-lock-appscript.gs सेटअप करके उसका URL कोड में डालिए।'
+      : 'Set up session-lock-appscript.gs first and paste its URL in the code.';
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  setLoginBusy(true);
+  try{
+    const data = await sessionApi({ action: 'login', username: user, password: pass });
+    if(data.ok){
+      setStored(TOKEN_KEY, data.token, remember);
+      setStored(USER_KEY, user, remember);
+      showApp();
+    }else{
+      errorEl.textContent = i18n[currentLang].loginError;
+      errorEl.style.display = 'block';
+    }
+  }catch(err){
+    console.error(err);
+    errorEl.textContent = currentLang === 'hi'
+      ? 'लॉगिन सर्वर से संपर्क नहीं हो पाया।'
+      : 'Could not reach the login server.';
+    errorEl.style.display = 'block';
+  }finally{
+    setLoginBusy(false);
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+  const token = getStored(TOKEN_KEY);
+  const username = getStored(USER_KEY);
+  clearStored(TOKEN_KEY);
+  clearStored(USER_KEY);
+  try{ if(token && username) await sessionApi({ action: 'logout', token, username }); }catch(err){ console.error(err); }
+  location.reload();
+});
+
+(async function initAuth(){
+  const saved = localStorage.getItem('lang');
+  if(saved === 'hi' || saved === 'en') currentLang = saved;
+  applyLang();
+
+  const token = getStored(TOKEN_KEY);
+  const username = getStored(USER_KEY);
+  if(!token || !username) return;
+  if(!SESSION_API_URL || SESSION_API_URL.includes('PASTE_')){ return; }
+
+  // Show the app immediately from the cached session token instead of
+  // waiting for the network round-trip to confirm it first. This matters
+  // a lot because every video/PDF/test/doc viewer is opened via
+  // document.write() (needed for WebView-APK compatibility — see
+  // makeReturnScript()), which means pressing back from a viewer does a
+  // real full-page reload of index.html back to this exact spot. Waiting
+  // for sessionApi() before showing anything used to leave the blank
+  // login form visible for the whole round-trip on every single "back"
+  // press — that's the "back press sends me to the login page, then it
+  // reloads itself back home" behaviour. Showing the app straight away
+  // and validating quietly in the background removes that flash for the
+  // normal (still-logged-in) case, while still logging the user out if
+  // the token turns out to be invalid/taken over elsewhere.
+  showApp();
+  try{
+    const data = await sessionApi({ action: 'check', token, username });
+    if(!data.valid){
+      clearStored(TOKEN_KEY);
+      clearStored(USER_KEY);
+      showLogin(true);
+    }
+  }catch(err){
+    // Network hiccup on the background check — keep the optimistic
+    // session alive rather than kicking the user out; startSessionWatch()
+    // (already running, started inside showApp()) will simply try again
+    // in 20s.
+    console.error('session check failed', err);
+  }
+})();
+
+</script>
+
+</body>
+</html>
